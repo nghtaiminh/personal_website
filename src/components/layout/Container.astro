@@ -1,0 +1,33 @@
+---
+// Horizontal page frame: max width plus the responsive gutter.
+//
+// This is the only place page widths and side padding are set. Nothing else
+// should write `mx-auto max-w-… px-…`, which is how the old pages ended up
+// wrapped in two containers at once.
+
+interface Props {
+  /** prose = articles and the CV, page = indexes, wide = full-bleed. */
+  width?: 'prose' | 'page' | 'wide';
+  /** Set when a parent Container already provides the gutter. */
+  flush?: boolean;
+  as?: string;
+  class?: string;
+}
+
+const {
+  width = 'page',
+  flush = false,
+  as: Tag = 'div',
+  class: className,
+}: Props = Astro.props;
+
+const WIDTHS = {
+  prose: 'max-w-prose',
+  page: 'max-w-page',
+  wide: 'max-w-wide',
+} as const;
+---
+
+<Tag class:list={['mx-auto w-full', WIDTHS[width], !flush && 'px-gutter', className]}>
+  <slot />
+</Tag>

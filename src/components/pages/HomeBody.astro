@@ -1,0 +1,92 @@
+---
+// Homepage. Neutral base: plain semantics, no visual world.
+//
+// The recent-writing block uses the same check as the nav, so the homepage
+// cannot link a section the nav is still hiding.
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import Grid from '../layout/Grid.astro';
+import ProjectCard from '../ProjectCard.astro';
+import IconLink from '../IconLink.astro';
+import Contact from '../Contact.astro';
+import { getFeaturedProjects, getPosts, isWritingPublic } from '../../lib/content';
+import { locationFor, site } from '../../data/site';
+import { localePath, toLang, useTranslations } from '../../i18n/ui';
+
+const RECENT_POST_COUNT = 3;
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const featuredProjects = await getFeaturedProjects(lang);
+const writingIsPublic = await isWritingPublic();
+const recentPosts = writingIsPublic ? (await getPosts(lang)).slice(0, RECENT_POST_COUNT) : [];
+---
+
+<Container>
+  <p class="label">{locationFor(lang)}</p>
+
+  <h1 class="display mt-2xs text-4xl text-ink">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+  </h1>
+
+  <p class="intro mt-sm">
+    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim
+    ad minim veniam quis nostrud exercitation ullamco laboris.
+  </p>
+
+  <p class="mt-md">
+    <a href={`mailto:${site.email}`} class="link">{site.email}</a>
+  </p>
+</Container>
+
+<Section eyebrow={t('home.featured')}>
+  <Grid columns={2}>
+    {featuredProjects.map((project) => <ProjectCard project={project} />)}
+  </Grid>
+
+  <p class="mt-md">
+    <IconLink
+      href={localePath('/work', lang)}
+      icon="lucide:arrow-right"
+      iconAfter
+      class="text-sm"
+    >
+      {t('home.allWork')}
+    </IconLink>
+  </p>
+</Section>
+
+{
+  recentPosts.length > 0 && (
+    <Section eyebrow={t('home.recent')} width="prose">
+      <ul class="entry-list">
+        {recentPosts.map((post) => (
+          <li>
+            <a href={localePath(`/writing/${post.id}`, lang)} data-astro-prefetch class="entry">
+              <span class="flex flex-col gap-3xs">
+                <span class="entry-title">{post.data.title}</span>
+                <span class="text-sm text-muted">{post.data.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p class="mt-md">
+        <IconLink
+          href={localePath('/writing', lang)}
+          icon="lucide:arrow-right"
+          iconAfter
+          class="text-sm"
+        >
+          {t('home.allWriting')}
+        </IconLink>
+      </p>
+    </Section>
+  )
+}
+
+<Section width="prose">
+  <Contact />
+</Section>

@@ -1,0 +1,18 @@
+---
+// Built and reachable by URL, but not linked in the nav until three finished
+// posts exist. See isWritingPublic() in lib/content.ts.
+import Base from '../../layouts/Base.astro';
+import WritingIndex from '../../components/pages/WritingIndex.astro';
+import { localePath, useTranslations } from '../../i18n/ui';
+import { site } from '../../data/site';
+
+const t = useTranslations('en');
+---
+
+<Base
+  title={`${t('writing.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/writing', 'vi')}
+>
+  <WritingIndex />
+</Base>

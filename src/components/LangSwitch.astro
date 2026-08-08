@@ -1,0 +1,35 @@
+---
+// Language switch, shown in the footer rather than the nav.
+//
+// `href` is required and accepts null on purpose: there is no fallback that
+// guesses the other URL, so the control can never send a reader to a page that
+// does not exist. Callers that cannot prove a translation exists pass null and
+// nothing renders.
+import { Icon } from 'astro-icon/components';
+import { languages, otherLang, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  href: string | null;
+}
+
+const { href } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const target = otherLang(lang);
+const t = useTranslations(lang);
+---
+
+{
+  href && (
+    <a
+      href={href}
+      hreflang={target}
+      lang={target}
+      rel="alternate"
+      class="icon-link text-sm text-muted"
+    >
+      <Icon name="lucide:languages" aria-hidden="true" />
+      <span>{t('lang.switch')}</span>
+      <span class="sr-only">({languages[target]})</span>
+    </a>
+  )
+}

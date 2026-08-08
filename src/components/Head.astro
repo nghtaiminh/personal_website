@@ -1,0 +1,143 @@
+---
+// Shared <head> for every page, including /cv.
+// Loads no JavaScript files. The script below is inline, so it is not a
+// request — that is what keeps /cv at zero JS.
+import '../styles/global.css';
+import { site } from '../data/site';
+import { localePath, otherLang, toLang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Overrides the default social card. */
+  image?: string;
+  /** Emits the Person JSON-LD block. */
+  person?: boolean;
+  /** The same page in the other language, for hreflang. */
+  translationHref?: string | null;
+  /** Set only once the writing gate opens. */
+  feedHref?: string | null;
+}
+
+const {
+  title,
+  description,
+  image = site.ogImage,
+  person = false,
+  translationHref = null,
+  feedHref = null,
+} = Astro.props;
+
+const lang = toLang(Astro.currentLocale);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+
+// The build emits /about/ but localePath returns /about. hreflang must name
+// the URL actually served, or it points at a redirect and gets ignored.
+const canonicalUrl = (path: string) =>
+  new URL(path.endsWith('/') ? path : `${path}/`, Astro.site);
+
+// Person rather than WebSite: sameAs is what links these profiles together.
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  sameAs: site.socials.map((social) => social.url),
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+{/* Tints the mobile browser bar. Values live in site.ts because a meta tag
+    cannot read a CSS variable. */}
+<meta name="theme-color" content={site.themeColor.light} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={site.themeColor.dark} media="(prefers-color-scheme: dark)" />
+
+{/* Without these a shared link renders as a bare URL. */}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_GB'} />
+<meta property="og:site_name" content={site.name} />
+<meta name="twitter:card" content="summary_large_image" />
+
+{/* Marks the two language versions as the same page, not duplicates. */}
+{
+  translationHref && (
+    <Fragment>
+      <link rel="alternate" hreflang={lang} href={canonical} />
+      <link rel="alternate" hreflang={otherLang(lang)} href={canonicalUrl(translationHref)} />
+      <link rel="alternate" hreflang="x-default" href={canonicalUrl(localePath('/', 'en'))} />
+    </Fragment>
+  )
+}
+
+{
+  feedHref && (
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={feedHref} />
+  )
+}
+
+{
+  person && (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  )
+}
+
+{/* Only the body face. The Vietnamese subset is a separate file, so it is
+    preloaded on /vi/ pages only. */}
+<link
+  rel="preload"
+  href="/fonts/be-vietnam-pro-latin-400-normal.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+{
+  lang === 'vi' && (
+    <Fragment>
+      <link
+        rel="preload"
+        href="/fonts/be-vietnam-pro-vietnamese-400-normal.woff2"
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    </Fragment>
+  )
+}
+
+<script is:inline>
+  // Runs before first paint so the page never flashes the wrong theme.
+  // Must stay inline and synchronous.
+  (() => {
+    function applyTheme() {
+      let theme = 'light';
+      try {
+        const saved = localStorage.getItem('theme');
+        theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      } catch {
+        // Storage blocked in private mode. Fall back to light.
+      }
+      document.documentElement.dataset.theme = theme;
+    }
+
+    applyTheme();
+
+    // View transitions replace <html>, which drops data-theme.
+    document.addEventListener('astro:after-swap', applyTheme);
+  })();
+</script>

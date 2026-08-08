@@ -1,0 +1,24 @@
+---
+// Responsive column grid.
+//
+// Always one column on small screens; `columns` is the count once there is
+// room for it. The breakpoint is md rather than sm, because two cards of body
+// text at 640px are narrower than the comfortable measure.
+
+interface Props {
+  columns?: 2 | 3;
+  as?: string;
+  class?: string;
+}
+
+const { columns = 2, as: Tag = 'div', class: className }: Props = Astro.props;
+
+const COLUMNS = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 lg:grid-cols-3',
+} as const;
+---
+
+<Tag class:list={['grid grid-cols-1 gap-md', COLUMNS[columns], className]}>
+  <slot />
+</Tag>

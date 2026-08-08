@@ -1,0 +1,36 @@
+---
+/*
+  Cloudflare Web Analytics.
+
+  Reports a page view per path, which is what answers "which project" and
+  "which post" — the server-side Analytics tab in the Pages dashboard does not
+  break down by page. No cookie, no cross-site identifier, no consent banner.
+
+  Three things keep it from leaking where it should not:
+
+  1. It is rendered from Base.astro, never from Head.astro. Head is shared with
+     CVLayout, and /cv has to stay at zero JavaScript requests. Putting the
+     beacon here makes that structural rather than a flag to remember.
+  2. It is skipped outside production builds, so local page loads and preview
+     deploys do not show up as traffic.
+  3. It is skipped when no token is set, so a clone of this repo reports
+     nothing to an account it does not own.
+
+  Set the token in src/data/site.ts. The beacon is `defer`, so it never blocks
+  rendering and is not on the LCP path.
+*/
+import { site } from '../data/site';
+
+const enabled = import.meta.env.PROD && site.analyticsToken !== '';
+---
+
+{
+  enabled && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: site.analyticsToken })}
+    />
+  )
+}

@@ -1,0 +1,361 @@
+/*
+  Shared component classes.
+
+  Anything used in more than one place lives here rather than in a component's
+  scoped <style>. Scoped styles are still right for one-off layout inside a
+  single component; these are the patterns that repeat.
+
+  Everything resolves to tokens, so themes and print keep working. Modifiers
+  use `--` suffixes (.badge--ok), state uses `is-` prefixes (.is-interactive).
+
+  ONE RULE governs this file: depth comes only from overlap. No shadow, no
+  gradient, no blur, no stroked border. Where an edge shows, it is cut.
+
+  Documented in DESIGN.md — update both together.
+*/
+
+@layer components {
+  /* ------------------------------------------------------------- type ---- */
+
+  /*
+    Mono micro-label. The workhorse of this design: anything that is metadata
+    rather than prose — eyebrows, stack lists, field names, dates, footers.
+  */
+  /* Metadata. Mono is gone from this world, so the distinction from prose is
+     carried by width, case and tracking in the display face instead. */
+  .label {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 92, 'wght' 700;
+    font-size: var(--size-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  /* Large muted paragraph under a page title or heading. */
+  .intro {
+    max-width: var(--measure-narrow);
+    font-size: var(--size-lg);
+    color: var(--text-muted);
+  }
+
+  /* The page thesis: display type with the amber rule beneath it. Used once
+     per page at most — the rule stops meaning anything if it repeats. */
+  /* Display type set as cut shapes: wide, heavy, tight. */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--display-width), 'wght' var(--display-weight);
+    letter-spacing: var(--tracking-tighter);
+    line-height: var(--leading-none);
+    text-wrap: balance;
+  }
+
+  /* The page thesis. The strip beneath is a cut edge of the layer below,
+     not a rule drawn under the text. */
+  .lede {
+    padding-block-end: var(--space-md);
+    position: relative;
+  }
+
+  .lede::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: min(11rem, 60%);
+    block-size: var(--border-marker);
+    background-color: var(--rouge);
+  }
+
+  /* ------------------------------------------------------------ links ---- */
+
+  /*
+    Text link: ink with an amber underline that thickens on hover.
+    Amber cannot set text at this size and pass contrast, so the colour lives
+    in the underline instead.
+  */
+  /* A strip of rouge cut and laid under the word. It thickens rather than
+     changing colour, because the paper does not change colour. */
+  .link {
+    color: var(--text);
+    text-decoration: none;
+    background-image: linear-gradient(var(--rouge), var(--rouge));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 2px;
+    transition: background-size var(--duration-fast) var(--ease-out);
+  }
+
+  .link:hover {
+    background-size: 100% var(--border-marker);
+  }
+
+  /* Icon beside text. The icon inherits colour and never grows with the text. */
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    /* Centred content in a 24px box: meets the minimum tap target without
+       changing where anything is painted. */
+    min-block-size: var(--tap-min);
+    gap: var(--space-3xs);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .icon-link:hover {
+    color: var(--accent-text);
+  }
+
+  .icon-link > svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    flex: none;
+  }
+
+  /* ---------------------------------------------------------- controls --- */
+
+  /* Bordered control: the back link, the theme toggle, any small button. */
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3xs);
+    min-block-size: var(--control-md);
+    padding: var(--space-3xs) var(--space-2xs);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-sunken);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 96, 'wght' 700;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Hover pastes the rouge sheet over the pale one. */
+  .control:hover {
+    background-color: var(--rouge);
+    color: var(--accent-contrast);
+  }
+
+  /* Square control sized for an icon alone. */
+  .control--icon {
+    inline-size: var(--control-md);
+    padding: 0;
+  }
+
+  /* ------------------------------------------------------------ panel ---- */
+
+  /*
+    A bordered box, optionally with a mono header strip — the devtools-panel
+    motif. Panels are separated by borders, not shadows, so shadow stays
+    reserved for things that genuinely float.
+  */
+  /*
+    A sheet pasted onto the board. It has no border and no shadow: what reads
+    as an edge is the layer behind it showing along one side, and what reads
+    as depth is simply one sheet sitting on another.
+  */
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-raised);
+    border: 0;
+    border-radius: var(--radius-lg);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* The layer beneath, offset so its cut edge shows along two sides. */
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: var(--paste-offset) calc(-1 * var(--paste-offset))
+      calc(-1 * var(--paste-offset)) var(--paste-offset);
+    border-radius: inherit;
+    background-color: var(--layer, var(--surface-inset));
+    z-index: -1;
+  }
+
+  /* Which paper the under-layer is cut from. This is how state is expressed
+     in this world: not a chip on the sheet, but the colour showing past it. */
+  .layer--ok {
+    --layer: var(--sage);
+  }
+
+  .layer--active {
+    --layer: var(--marigold);
+  }
+
+  .layer--blocked {
+    --layer: var(--rouge);
+  }
+
+  .layer--idle {
+    --layer: var(--surface-inset);
+  }
+
+  /* A panel that is one link lifts off its own under-layer on hover: the
+     offset grows, so more of the cut colour beneath shows. */
+  .panel.is-interactive:hover {
+    transform: translate(calc(-0.5 * var(--paste-offset)), calc(-0.5 * var(--paste-offset)));
+  }
+
+  /* A narrower strip of a different paper laid across the top of the sheet.
+     No rule beneath it: the colour change IS the edge. */
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-sm);
+    background-color: var(--surface-sunken);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  .panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+  }
+
+  /* ------------------------------------------------------------ badge ---- */
+
+  /*
+    Status chip, taken from extension badges. Only ever shows real state.
+    The dot carries the colour and the text carries the meaning, so it still
+    reads in print and without colour vision.
+  */
+  /*
+    State is the colour of paper the layer is cut from. The chip is a solid
+    cut shape, not a tinted box with a stroke around it — there are no
+    strokes in this world.
+  */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: 0.15rem var(--space-2xs);
+    border: 0;
+    border-radius: var(--radius-full);
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 92, 'wght' 700;
+    font-size: var(--size-2xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge-dot {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    flex: none;
+  }
+
+  .badge--ok {
+    color: var(--status-ok);
+    background-color: var(--status-ok-bg);
+  }
+
+  .badge--active {
+    color: var(--status-active);
+    background-color: var(--status-active-bg);
+  }
+
+  .badge--blocked {
+    color: var(--status-blocked);
+    background-color: var(--status-blocked-bg);
+  }
+
+  .badge--idle {
+    color: var(--status-idle);
+    background-color: var(--status-idle-bg);
+  }
+
+  /* ------------------------------------------------------- entry list ---- */
+
+  /*
+    Divided list of links — the Writing index and the homepage's recent posts.
+    Rows nudge right on hover, like a row being selected in a tool.
+  */
+  /* Rows are separated by the seam where one sheet ends and the next begins,
+     drawn as a change of paper rather than as a rule. */
+  .entry-list > li + li {
+    border-block-start: var(--border-hairline) solid var(--border);
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding-block: var(--space-sm);
+    text-decoration: none;
+  }
+
+  /* The nudge is a transform on the content, not padding on the row: padding
+     relayouts the whole list on every hover, and moving the row itself would
+     drag the right-aligned date past the container edge. */
+  .entry > :first-child {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .entry:hover > :first-child {
+    transform: translateX(var(--space-2xs));
+  }
+
+  .entry:hover .entry-title {
+    color: var(--accent-text);
+  }
+
+  .entry-title {
+    color: var(--text);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Date sits beside the title once there is room for it. */
+  @media (width >= 40rem) {
+    .entry {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+  }
+
+  /* ------------------------------------------------------- field rows ---- */
+
+  /* Mono key/value rows, as in the 404 notice. */
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-sunken);
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 92, 'wght' 600;
+    font-size: var(--size-2xs);
+    color: var(--text-subtle);
+  }
+
+  .field {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .field > dt {
+    inline-size: 4.5rem;
+    flex: none;
+  }
+
+  .field > dd {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+}

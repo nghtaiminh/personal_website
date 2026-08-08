@@ -1,0 +1,48 @@
+---
+// Vietnamese version of /work/[slug].
+import { getCollection, render } from 'astro:content';
+import Article from '../../../layouts/Article.astro';
+import { getTranslatedWorkSlugs, langFromId, slugFromId } from '../../../lib/content';
+import { STATUS_TONE } from '../../../lib/status';
+import { localePath, useTranslations } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const [projects, demos] = await Promise.all([
+    getCollection('projects'),
+    getCollection('demos'),
+  ]);
+
+  const translatedSlugs = await getTranslatedWorkSlugs('en');
+
+  return [...projects, ...demos]
+    .filter((entry) => langFromId(entry.id) === 'vi')
+    .map((entry) => {
+      const slug = slugFromId(entry.id);
+      return {
+        params: { slug },
+        props: { entry, hasTranslation: translatedSlugs.has(slug) },
+      };
+    });
+}
+
+const { entry, hasTranslation } = Astro.props;
+const { Content } = await render(entry);
+const t = useTranslations('vi');
+
+const slug = slugFromId(entry.id);
+
+const status =
+  'status' in entry.data
+    ? { label: t(`status.${entry.data.status}` as const), tone: STATUS_TONE[entry.data.status] }
+    : undefined;
+---
+
+<Article
+  title={entry.data.title}
+  description={entry.data.summary}
+  status={status}
+  meta={entry.data.stack.join(' · ')}
+  translationHref={hasTranslation ? localePath(`/work/${slug}`, 'en') : null}
+>
+  <Content />
+</Article>

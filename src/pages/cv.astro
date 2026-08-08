@@ -1,0 +1,16 @@
+---
+import CVLayout from '../layouts/CVLayout.astro';
+import CVDocument from '../components/CVDocument.astro';
+import { site } from '../data/site';
+import { localePath, useTranslations } from '../i18n/ui';
+
+const t = useTranslations('en');
+---
+
+<CVLayout
+  title={`${t('cv.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/cv', 'vi')}
+>
+  <CVDocument />
+</CVLayout>

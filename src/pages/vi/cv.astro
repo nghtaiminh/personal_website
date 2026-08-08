@@ -1,0 +1,17 @@
+---
+/* Vietnamese /cv. Same components, same data file — only the locale differs. */
+import CVLayout from '../../layouts/CVLayout.astro';
+import CVDocument from '../../components/CVDocument.astro';
+import { site } from '../../data/site';
+import { localePath, useTranslations } from '../../i18n/ui';
+
+const t = useTranslations('vi');
+---
+
+<CVLayout
+  title={`${t('cv.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/cv', 'en')}
+>
+  <CVDocument />
+</CVLayout>

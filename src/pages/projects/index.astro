@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkIndex from '../../components/pages/WorkIndex.astro';
+import { localePath, useTranslations } from '../../i18n/ui';
+import { site } from '../../data/site';
+
+const t = useTranslations('en');
+---
+
+<Base
+  title={`${t('work.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/work', 'vi')}
+>
+  <WorkIndex />
+</Base>

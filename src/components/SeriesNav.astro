@@ -1,0 +1,72 @@
+---
+// Parts list plus previous/next links for a series.
+//
+// All of it is derived from seriesId and part, so nothing here is authored by
+// hand. This is the reason series are their own collection: a reader who lands
+// on part 4 can see that parts 1 to 3 exist.
+import type { CollectionEntry } from 'astro:content';
+import IconLink from './IconLink.astro';
+import { getSeries } from '../lib/content';
+import { localePath, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  entry: CollectionEntry<'series'>;
+}
+
+const { entry } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const parts = await getSeries(entry.data.seriesId, lang);
+const currentIndex = parts.findIndex((part) => part.id === entry.id);
+const previousPart = currentIndex > 0 ? parts[currentIndex - 1] : null;
+const nextPart =
+  currentIndex >= 0 && currentIndex < parts.length - 1 ? parts[currentIndex + 1] : null;
+
+const partHref = (part: CollectionEntry<'series'>) => localePath(`/writing/${part.id}`, lang);
+---
+
+<nav class="mt-xl border-t border-line pt-md" aria-label={entry.data.seriesTitle}>
+  <p class="label">
+    {entry.data.seriesTitle} · {
+      t('writing.partOf', { n: entry.data.part, total: parts.length })
+    }
+  </p>
+
+  <ol class="mt-xs flex flex-col gap-3xs">
+    {
+      parts.map((part) => (
+        <li>
+          <a
+            href={partHref(part)}
+            aria-current={part.id === entry.id ? 'page' : undefined}
+            data-astro-prefetch
+            class="text-sm text-muted no-underline hover:text-accent-text aria-[current=page]:text-ink aria-[current=page]:no-underline"
+          >
+            <span class="tabular-nums text-subtle">{part.data.part}.</span>
+            {part.data.title}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-md flex justify-between gap-sm text-sm">
+    {
+      previousPart ? (
+        <IconLink href={partHref(previousPart)} icon="lucide:arrow-left">
+          {t('writing.previous')}
+        </IconLink>
+      ) : (
+        <span />
+      )
+    }
+    {
+      nextPart && (
+        <IconLink href={partHref(nextPart)} icon="lucide:arrow-right" iconAfter>
+          {t('writing.next')}
+        </IconLink>
+      )
+    }
+  </div>
+</nav>

@@ -1,0 +1,35 @@
+---
+// A bordered box with an optional header strip, modelled on a devtools panel:
+// a mono title on the left, status on the right, hairline rule beneath.
+//
+// Styles live in styles/components.css as .panel / .panel-head / .panel-body,
+// so the same look can be applied in MDX without importing this component.
+
+interface Props {
+  /** Mono title in the header strip. Omit for a plain bordered box. */
+  title?: string;
+  /** Raises the panel on hover, for panels that are entirely clickable. */
+  interactive?: boolean;
+  as?: string;
+  class?: string;
+}
+
+const { title, interactive = false, as: Tag = 'div', class: className }: Props = Astro.props;
+---
+
+<Tag class:list={['panel', interactive && 'is-interactive', className]}>
+  {
+    (title || Astro.slots.has('status')) && (
+      <div class="panel-head">
+        {title && <span class="label truncate">{title}</span>}
+        <span class="ms-auto flex items-center">
+          <slot name="status" />
+        </span>
+      </div>
+    )
+  }
+
+  <div class="panel-body">
+    <slot />
+  </div>
+</Tag>

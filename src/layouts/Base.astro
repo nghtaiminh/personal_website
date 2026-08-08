@@ -1,0 +1,138 @@
+---
+// Page shell for everything except /cv.
+//
+// `main` sets no width — each page picks its own via Section or Container.
+// Setting one here double-wraps every page.
+//
+// /cv uses CVLayout instead of a flag here, so its zero-JS rule cannot be
+// broken by forgetting a prop.
+import Head from '../components/Head.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import { ClientRouter } from 'astro:transitions';
+import { site } from '../data/site';
+import { isWritingPublic } from '../lib/content';
+import { localePath, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The same page in the other language, or null if it does not exist. */
+  translationHref?: string | null;
+  /** Overrides the default social card. */
+  image?: string;
+  /** Marks a page as being about the site's owner. See Head.astro. */
+  person?: boolean;
+}
+
+const { title, description, translationHref = null, image, person } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+// Used only by the console greeting.
+const repoUrl = site.socials.find((link) => link.label === 'GitHub')?.url ?? '';
+
+// Same gate as the nav. The feed builds either way, but is not advertised
+// while it would be empty.
+const feedHref = (await isWritingPublic()) ? localePath('/rss.xml', lang) : null;
+---
+
+<html lang={lang}>
+  <head>
+    <Head
+      title={title}
+      description={description}
+      image={image}
+      person={person}
+      translationHref={translationHref}
+      feedHref={feedHref}
+    />
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-surface text-ink">
+    <a href="#main" class="skip-link">{t('nav.skipToContent')}</a>
+
+    <Nav />
+
+    <main id="main" class="flex-1 py-xl">
+      <slot />
+    </main>
+
+    <Footer translationHref={translationHref} />
+
+    {/* Here and not in Head: Head is shared with CVLayout, and /cv ships no
+        JavaScript. */}
+    <Analytics />
+
+    <style>
+      .skip-link {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .skip-link:focus {
+        position: fixed;
+        z-index: var(--z-skip-link);
+        inset-block-start: var(--space-sm);
+        inset-inline-start: var(--space-sm);
+        inline-size: auto;
+        block-size: auto;
+        clip-path: none;
+        padding: var(--space-2xs) var(--space-xs);
+        border: var(--border-hairline) solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--surface-raised);
+      }
+    </style>
+
+    <script>
+      // Prefetch on hover. Hand-rolled because Astro's built-in prefetch adds
+      // its runtime to every page, including /cv.
+      const prefetched = new Set<string>();
+
+      function prefetch(url: string) {
+        if (prefetched.has(url)) return;
+        prefetched.add(url);
+
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        document.head.append(link);
+      }
+
+      function bindPrefetch() {
+        // Do not spend data on a metered or slow connection.
+        const connection = (navigator as any).connection;
+        if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
+
+        for (const link of document.querySelectorAll<HTMLAnchorElement>(
+          'a[data-astro-prefetch]'
+        )) {
+          const warm = () => prefetch(link.href);
+          link.addEventListener('pointerenter', warm, { once: true });
+          link.addEventListener('focus', warm, { once: true });
+        }
+      }
+
+      bindPrefetch();
+      document.addEventListener('astro:page-load', bindPrefetch);
+    </script>
+
+    {/* Inline rather than bundled so it can read the address from site.ts. */}
+    <script is:inline define:vars={{ email: site.email, repo: repoUrl }}>
+      // Read from the token layer so it follows the theme.
+      const accent = getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent')
+        .trim();
+
+      console.log('%cXin chào 👋', `font: 600 20px/1.4 ui-sans-serif, system-ui; color: ${accent};`);
+      console.log(
+        `Poking around?${repo ? ` The source is at ${repo} —` : ''} say hello: ${email}`
+      );
+    </script>
+  </body>
+</html>

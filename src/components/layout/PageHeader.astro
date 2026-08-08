@@ -1,0 +1,31 @@
+---
+// Title block at the top of an index page.
+//
+// Owns the gap beneath itself, so the first section under it sits closer than
+// two unrelated sections do. The negative margin cancels that section's own
+// top margin — otherwise the two stack and leave a page looking empty.
+import Container from './Container.astro';
+
+interface Props {
+  title: string;
+  intro?: string;
+  /** Mono line above the title, for context like a location or a count. */
+  eyebrow?: string;
+  width?: 'prose' | 'page' | 'wide';
+}
+
+const { title, intro, eyebrow, width = 'page' }: Props = Astro.props;
+---
+
+<Container width={width} class="page-header">
+  {eyebrow && <p class="label">{eyebrow}</p>}
+  <h1 class="mt-2xs text-3xl text-ink">{title}</h1>
+  {intro && <p class="intro mt-2xs">{intro}</p>}
+</Container>
+
+<style>
+  .page-header {
+    /* section-gap - header-gap, so the next Section lands at header-gap. */
+    margin-block-end: calc(var(--header-gap) - var(--section-gap));
+  }
+</style>

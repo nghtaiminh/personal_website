@@ -1,0 +1,67 @@
+---
+// An aside inside an article. Imported into MDX.
+//
+// `stale` exists because posts are not rewritten after publishing: when
+// something in an old post is no longer true, it gets a note rather than a
+// quiet edit.
+import { Icon } from 'astro-icon/components';
+
+type CalloutKind = 'note' | 'warning' | 'stale';
+
+interface Props {
+  kind?: CalloutKind;
+}
+
+const { kind = 'note' } = Astro.props;
+
+const ICONS: Record<CalloutKind, string> = {
+  note: 'lucide:info',
+  warning: 'lucide:triangle-alert',
+  stale: 'lucide:clock',
+};
+---
+
+<aside class:list={['callout', kind]}>
+  <Icon name={ICONS[kind]} class="mt-[0.15em] size-[1.1em] shrink-0" aria-hidden="true" />
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: flex;
+    gap: var(--space-2xs);
+    margin-block: var(--space-md);
+    padding: var(--space-xs) var(--space-sm);
+    border: var(--border-hairline) solid var(--border);
+    border-inline-start-width: var(--border-marker);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
+    color: var(--text-muted);
+    font-size: var(--size-sm);
+  }
+
+  .note {
+    border-inline-start-color: var(--border-strong);
+  }
+
+  .warning {
+    border-inline-start-color: var(--accent);
+    background-color: var(--accent-subtle);
+  }
+
+  .stale {
+    border-inline-start-color: var(--border-strong);
+    background-color: var(--surface-sunken);
+    font-style: italic;
+  }
+
+  .callout-body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .callout-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

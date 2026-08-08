@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeBody from '../components/pages/HomeBody.astro';
+import { site } from '../data/site';
+import { localePath } from '../i18n/ui';
+---
+
+<Base
+  title={`${site.name} — Frontend Engineer`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/', 'vi')}
+  person
+>
+  <HomeBody />
+</Base>

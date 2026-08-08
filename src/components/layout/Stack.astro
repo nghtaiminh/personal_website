@@ -1,0 +1,29 @@
+---
+// Vertical spacing between children, set once on the parent.
+//
+// Using a gap here instead of margins on each child means a list of mixed
+// elements keeps an even rhythm without anyone remembering which side the
+// margin belongs on.
+
+interface Props {
+  gap?: '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  as?: string;
+  class?: string;
+}
+
+const { gap = 'sm', as: Tag = 'div', class: className }: Props = Astro.props;
+
+const GAPS = {
+  '3xs': 'gap-3xs',
+  '2xs': 'gap-2xs',
+  xs: 'gap-xs',
+  sm: 'gap-sm',
+  md: 'gap-md',
+  lg: 'gap-lg',
+  xl: 'gap-xl',
+} as const;
+---
+
+<Tag class:list={['flex flex-col', GAPS[gap], className]}>
+  <slot />
+</Tag>

@@ -1,0 +1,120 @@
+---
+// Light/dark switch. The new theme wipes in as a circle from the click point.
+//
+// Not rendered on /cv, which uses CVLayout and ships no JavaScript.
+import { Icon } from 'astro-icon/components';
+import { toLang, useTranslations } from '../i18n/ui';
+
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="control control--icon toggle"
+  aria-label={t('theme.toggle')}
+  title={t('theme.toggle')}
+>
+  <Icon name="lucide:sun" class="sun" aria-hidden="true" />
+  <Icon name="lucide:moon" class="moon" aria-hidden="true" />
+</button>
+
+<style>
+  /* Overrides .control's flex so both icons can stack in one cell. */
+  .toggle {
+    display: grid;
+    place-items: center;
+  }
+
+  /* Both icons share one grid cell; the theme decides which is visible. */
+  .sun,
+  .moon {
+    grid-area: 1 / 1;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  :global([data-theme='light']) .moon,
+  :global([data-theme='dark']) .sun {
+    opacity: 0;
+  }
+</style>
+
+<style is:global>
+  /*
+    Only the incoming snapshot animates; the outgoing one is held still
+    underneath, so the new theme looks like it floods in from the cursor.
+
+    Scoped to .theme-wipe so ordinary navigation keeps the default transition.
+    Reduced motion cancels this in global.css and the script skips it entirely.
+  */
+  html.theme-wipe::view-transition-old(root) {
+    animation: none;
+    z-index: 0;
+  }
+
+  html.theme-wipe::view-transition-new(root) {
+    animation: theme-wipe var(--duration-slow) var(--ease-out);
+    z-index: 1;
+  }
+
+  @keyframes theme-wipe {
+    from {
+      clip-path: circle(0px at var(--wipe-x) var(--wipe-y));
+    }
+    to {
+      clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'theme';
+
+  function currentTheme(): 'light' | 'dark' {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme: 'light' | 'dark') {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Storage blocked; the toggle still works for this page view.
+    }
+  }
+
+  function toggleTheme(event: MouseEvent) {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    const root = document.documentElement;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || !document.startViewTransition) {
+      applyTheme(next);
+      return;
+    }
+
+    // The circle has to reach the corner furthest from the click, or it stops
+    // short and leaves a ring of the old theme.
+    const { clientX: x, clientY: y } = event;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    root.style.setProperty('--wipe-x', `${x}px`);
+    root.style.setProperty('--wipe-y', `${y}px`);
+    root.style.setProperty('--wipe-r', `${radius}px`);
+    root.classList.add('theme-wipe');
+
+    const transition = document.startViewTransition(() => applyTheme(next));
+    transition.finished.finally(() => root.classList.remove('theme-wipe'));
+  }
+
+  function bind() {
+    const button = document.getElementById('theme-toggle');
+    button?.addEventListener('click', toggleTheme as EventListener);
+  }
+
+  bind();
+  // The button is replaced on navigation, so the listener is re-attached.
+  document.addEventListener('astro:page-load', bind);
+</script>

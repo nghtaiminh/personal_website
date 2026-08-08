@@ -1,0 +1,260 @@
+/*
+  ============================================================================
+  NEUTRAL BASE — no visual system committed
+  ============================================================================
+
+  The previous visual worlds were removed. This file exists so the site keeps
+  building and stays readable while a direction is chosen; it is deliberately
+  undesigned. Greys, one plain link colour, a linear scale.
+
+  Token NAMES are unchanged from before, so every component and utility still
+  resolves. Only the values are neutral. When a direction is chosen, this file
+  is where it lands — the names are the seam.
+
+  Archived for reference:
+    .impeccable/removed/cut-world/      the layered-papercut world
+    .impeccable/removed/DESIGN.instrument.md   the graphite/amber world's spec
+  ============================================================================
+*/
+
+:root {
+  /* -- 1. Type ------------------------------------------------------------ */
+
+  /* Be Vietnam Pro is kept, and it is not a style choice: PRODUCT.md makes
+     correct Vietnamese diacritics a hard requirement and this face is drawn
+     for them. Everything else here is a system default on purpose. */
+  --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --size-2xs: 0.75rem;
+  --size-xs: 0.8125rem;
+  --size-sm: 0.875rem;
+  --size-base: 1rem;
+  --size-lg: 1.125rem;
+  --size-xl: 1.375rem;
+  --size-2xl: 1.75rem;
+  --size-3xl: 2.25rem;
+  --size-4xl: 3rem;
+
+  --weight-normal: 400;
+  --weight-strong: 600;
+
+  --leading-none: 1;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --tracking-tighter: 0em;
+  --tracking-tight: 0em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.02em;
+  --tracking-label: 0.06em;
+
+  /* -- 2. Spacing --------------------------------------------------------- */
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* -- 3. Layout ---------------------------------------------------------- */
+
+  --measure: 68ch;
+  --measure-narrow: 54ch;
+
+  --width-prose: 44rem;
+  --width-page: 68rem;
+  --width-wide: 80rem;
+
+  --gutter: clamp(1rem, 0.7rem + 1.5vw, 2rem);
+  --section-gap: clamp(2rem, 1.5rem + 2vw, 4rem);
+  --header-gap: clamp(1.5rem, 1.2rem + 1vw, 2.5rem);
+  --grid-gap: var(--space-md);
+
+  /* -- 4. Breakpoints ----------------------------------------------------- */
+
+  --bp-sm: 40rem;
+  --bp-md: 48rem;
+  --bp-lg: 64rem;
+  --bp-xl: 80rem;
+
+  /* -- 5. Colour ---------------------------------------------------------- */
+
+  --board: hsl(0 0% 96%);
+  --surface: hsl(0 0% 100%);
+  --surface-raised: hsl(0 0% 100%);
+  --surface-sunken: hsl(0 0% 96%);
+  --surface-inset: hsl(0 0% 93%);
+
+  --text: hsl(0 0% 13%);
+  --text-muted: hsl(0 0% 35%);
+  --text-subtle: hsl(0 0% 43%);
+  --text-inverse: hsl(0 0% 100%);
+  --text-on-board: hsl(0 0% 20%);
+
+  --border: hsl(0 0% 87%);
+  --border-strong: hsl(0 0% 72%);
+  --border-control: hsl(0 0% 55%);
+
+  /* One plain link blue. Not an accent system — a placeholder. */
+  --accent: hsl(214 84% 40%);
+  --accent-hover: hsl(214 84% 32%);
+  --accent-subtle: hsl(214 60% 95%);
+  --accent-contrast: hsl(0 0% 100%);
+  --accent-text: hsl(214 84% 34%);
+
+  --rouge: var(--accent);
+  --marigold: var(--accent);
+  --sage: var(--accent);
+  --coral: var(--accent);
+
+  --status-ok: hsl(150 60% 24%);
+  --status-ok-bg: hsl(150 40% 94%);
+  --status-active: hsl(35 90% 26%);
+  --status-active-bg: hsl(40 85% 93%);
+  --status-blocked: hsl(0 65% 40%);
+  --status-blocked-bg: hsl(0 70% 95%);
+  --status-idle: hsl(0 0% 38%);
+  --status-idle-bg: hsl(0 0% 94%);
+
+  --selection-bg: hsl(214 80% 88%);
+  --selection-text: hsl(0 0% 13%);
+
+  --code-bg: hsl(0 0% 96%);
+  --code-border: hsl(0 0% 89%);
+
+  /* -- 6. Sizing ---------------------------------------------------------- */
+
+  --control-sm: 1.75rem;
+  --control-md: 2.25rem;
+  --control-lg: 2.75rem;
+  --tap-min: 1.5rem;
+
+  --icon-sm: 0.875rem;
+  --icon-md: 1rem;
+  --icon-lg: 1.25rem;
+
+  --avatar: 5rem;
+  --mark: 0.75rem;
+
+  /* -- 7. Borders --------------------------------------------------------- */
+
+  --border-hairline: 1px;
+  --border-thick: 2px;
+  --border-marker: 2px;
+  --cut: 0px;
+  --cut-sm: 0px;
+  --paste-offset: 0px;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 999px;
+
+  /* -- 8. Elevation ------------------------------------------------------- */
+
+  --shadow-color: 0 0% 0%;
+  --shadow-none: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* -- 9. Motion ---------------------------------------------------------- */
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 0.85, 0.24, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* -- 10. State ---------------------------------------------------------- */
+
+  --focus-ring: var(--border-thick) solid var(--accent);
+  --focus-offset: 2px;
+  --disabled-opacity: 0.5;
+
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-skip-link: 40;
+}
+
+/* Dark stays functional so the toggle keeps working. Undesigned, like the
+   light values above. */
+[data-theme='dark'] {
+  --board: hsl(0 0% 9%);
+  --surface: hsl(0 0% 11%);
+  --surface-raised: hsl(0 0% 14%);
+  --surface-sunken: hsl(0 0% 8%);
+  --surface-inset: hsl(0 0% 18%);
+
+  --text: hsl(0 0% 93%);
+  --text-muted: hsl(0 0% 72%);
+  --text-subtle: hsl(0 0% 62%);
+  --text-inverse: hsl(0 0% 11%);
+  --text-on-board: hsl(0 0% 88%);
+
+  --border: hsl(0 0% 22%);
+  --border-strong: hsl(0 0% 38%);
+  --border-control: hsl(0 0% 48%);
+
+  --accent: hsl(212 90% 70%);
+  --accent-hover: hsl(212 92% 78%);
+  --accent-subtle: hsl(214 40% 18%);
+  --accent-contrast: hsl(0 0% 11%);
+  --accent-text: hsl(212 90% 74%);
+
+  --status-ok: hsl(150 50% 62%);
+  --status-ok-bg: hsl(150 25% 15%);
+  --status-active: hsl(40 85% 62%);
+  --status-active-bg: hsl(40 30% 16%);
+  --status-blocked: hsl(0 75% 70%);
+  --status-blocked-bg: hsl(0 30% 17%);
+  --status-idle: hsl(0 0% 66%);
+  --status-idle-bg: hsl(0 0% 18%);
+
+  --selection-bg: hsl(214 50% 32%);
+  --selection-text: hsl(0 0% 96%);
+
+  --code-bg: hsl(0 0% 13%);
+  --code-border: hsl(0 0% 20%);
+}
+
+/* Print: flat black on white. */
+@media print {
+  :root {
+    --board: hsl(0 0% 100%);
+    --surface: hsl(0 0% 100%);
+    --surface-raised: hsl(0 0% 100%);
+    --surface-sunken: hsl(0 0% 100%);
+    --surface-inset: hsl(0 0% 100%);
+    --text: hsl(0 0% 0%);
+    --text-muted: hsl(0 0% 12%);
+    --text-subtle: hsl(0 0% 30%);
+    --border: hsl(0 0% 62%);
+    --border-strong: hsl(0 0% 40%);
+    --border-control: hsl(0 0% 40%);
+    --accent: hsl(0 0% 0%);
+    --accent-text: hsl(0 0% 0%);
+    --status-ok: hsl(0 0% 20%);
+    --status-active: hsl(0 0% 20%);
+    --status-blocked: hsl(0 0% 20%);
+    --status-idle: hsl(0 0% 20%);
+    --status-ok-bg: hsl(0 0% 100%);
+    --status-active-bg: hsl(0 0% 100%);
+    --status-blocked-bg: hsl(0 0% 100%);
+    --status-idle-bg: hsl(0 0% 100%);
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+}

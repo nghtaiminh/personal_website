@@ -1,0 +1,349 @@
+/*
+  ============================================================================
+  DESIGN SYSTEM — "Cut"
+  ============================================================================
+
+  Every design decision lives here as a CSS variable. Components use tokens;
+  they never write a raw colour, size, or z-index.
+
+  The world is layered papercut: sheets of unmixed colour pasted one over the
+  next. One rule governs everything below — DEPTH COMES ONLY FROM OVERLAP.
+  There is no shadow, no gradient, no blur and no stroked border anywhere in
+  this system. Where something looks raised, it is because a sheet sits on top
+  of another sheet. Where an edge shows, it is cut, not drawn.
+
+  Colour is a coded variable, never decoration. Each of the four cut colours
+  means one thing site-wide, and a state is expressed by which colour of paper
+  a layer is cut from.
+
+  Themes change values, never names, which is why dark and print are short
+  blocks at the end rather than a second stylesheet.
+
+  Sections:
+    1. Type          6. Sizing (controls, icons)
+    2. Spacing       7. Cut edges
+    3. Layout        8. Elevation (overlap only)
+    4. Breakpoints   9. Motion
+    5. Colour       10. State
+  ============================================================================
+*/
+
+:root {
+  /* -- 1. Type ------------------------------------------------------------ */
+
+  --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  /* Set wide and heavy, this reads as cut shapes rather than as type. */
+  --font-display: 'Archivo Variable', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+
+  /* Code, and only code. A system stack, so no webfont ships for it: mono as
+     a signal of "technical" is exactly the costume this world removed. */
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Menlo, monospace;
+
+  /* Display is cut from paper: wide, heavy, tight. */
+  --display-width: 112;
+  --display-weight: 800;
+
+  /* 1.2 ratio off a 16.5px base. Display steps are fluid, small steps fixed
+     so labels and metadata stay stable across viewports. */
+  --size-2xs: 0.6875rem;
+  --size-xs: 0.75rem;
+  --size-sm: 0.8438rem;
+  --size-base: clamp(1rem, 0.97rem + 0.15vw, 1.0938rem);
+  --size-lg: 1.1875rem;
+  --size-xl: 1.4375rem;
+  --size-2xl: clamp(1.6875rem, 1.58rem + 0.54vw, 2rem);
+  --size-3xl: clamp(2.0625rem, 1.85rem + 1.05vw, 2.6875rem);
+  --size-4xl: clamp(2.5rem, 2.06rem + 2.2vw, 3.8125rem);
+
+  --weight-normal: 400;
+  --weight-strong: 600;
+
+  --leading-none: 1;
+  --leading-tight: 1.14;
+  --leading-snug: 1.3;
+  --leading-normal: 1.62;
+  --leading-relaxed: 1.75;
+
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+  /* Mono labels are set small and uppercase; they need real air to read. */
+  --tracking-label: 0.14em;
+
+  /* -- 2. Spacing --------------------------------------------------------- */
+
+  /* 1.5 ratio, so steps stay distinguishable instead of blurring together
+     the way a linear 4px scale does at larger sizes. */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.25rem;
+  --space-xl: 3.375rem;
+  --space-2xl: 5.0625rem;
+  --space-3xl: 7.5938rem;
+
+  /* -- 3. Layout ---------------------------------------------------------- */
+
+  /* Reading widths. --measure is the target for prose; the container widths
+     are for page frames. */
+  --measure: 68ch;
+  --measure-narrow: 54ch;
+
+  --width-prose: 44rem; /* articles, the CV */
+  --width-page: 71rem; /* indexes and grids */
+  --width-wide: 84rem; /* full-bleed sections */
+
+  /* Gutter grows with the viewport so content never touches a phone edge and
+     never floats too far from the frame on a desktop. */
+  --gutter: clamp(var(--space-sm), 0.6rem + 2.2vw, var(--space-xl));
+
+  /* Vertical rhythm between major page sections. Tuned to separate bands
+     clearly without leaving a page looking half-empty on a wide screen. */
+  --section-gap: clamp(var(--space-lg), 1.75rem + 2vw, var(--space-2xl));
+  /* Gap under a page title, which sits closer to its content than two
+     unrelated sections sit to each other. */
+  --header-gap: clamp(var(--space-md), 1.1rem + 1.2vw, var(--space-xl));
+  --grid-gap: var(--space-md);
+
+  /* -- 4. Breakpoints ----------------------------------------------------- */
+
+  /* Declared for reference and for JS that needs to agree with CSS. Media
+     queries cannot read variables, so the same numbers appear in global.css
+     as Tailwind's --breakpoint-* tokens. Change both together. */
+  --bp-sm: 40rem; /* 640px  — phone landscape */
+  --bp-md: 48rem; /* 768px  — small tablet, two columns appear */
+  --bp-lg: 64rem; /* 1024px — desktop */
+  --bp-xl: 80rem; /* 1280px — wide desktop */
+
+  /* -- 5. Colour ---------------------------------------------------------- */
+
+  /* The board the sheets are pasted onto. Deep navy, never neutral: the
+     ground is a material here, not an absence. */
+  --board: hsl(218 64% 21%);
+
+  /* Sheets, in the order they are pasted. --surface is the reading sheet.
+     Deliberately NOT cream: this is cool stock, cut, not aged paper. */
+  --surface: hsl(155 16% 96%);
+  --surface-raised: hsl(0 0% 100%);
+  --surface-sunken: hsl(152 14% 91%);
+  --surface-inset: hsl(150 12% 86%);
+
+  --text: hsl(218 45% 13%);
+  --text-muted: hsl(218 18% 34%);
+  /* Set by contrast, not by taste — the lightest value clearing 4.5:1 on the
+     darkest sheet it lands on. */
+  --text-subtle: hsl(218 14% 40%);
+  --text-inverse: hsl(155 16% 96%);
+  /* Reading copy set directly on the board. */
+  --text-on-board: hsl(152 22% 88%);
+
+  /* Kept as token names because components reference them, but in this world
+     a "border" is a cut edge in the sheet's own colour, never a stroke. */
+  --border: hsl(152 14% 88%);
+  --border-strong: hsl(152 12% 78%);
+  --border-control: hsl(218 30% 40%);
+
+  /* The four cut colours. Unmixed, flat, and coded: each means one thing.
+     rouge = the live edge and the current thing
+     marigold = unfinished, in progress, not yet earned
+     sage = settled, shipped, frozen
+     coral = the quiet second voice */
+  --rouge: hsl(3 72% 48%);
+  --marigold: hsl(41 90% 54%);
+  --sage: hsl(158 40% 33%);
+  --coral: hsl(8 76% 66%);
+
+  /* Accent maps to rouge so existing components keep working. */
+  --accent: var(--rouge);
+  --accent-hover: hsl(3 68% 43%);
+  --accent-subtle: hsl(3 74% 94%);
+  --accent-contrast: hsl(155 16% 96%);
+  /* Text-safe rouge, for the rare case the accent must carry small type. */
+  --accent-text: hsl(3 66% 41%);
+
+  /* State is the colour of paper a layer is cut from, not a chip laid on it. */
+  --status-ok: var(--sage);
+  --status-ok-bg: hsl(158 34% 92%);
+  --status-active: hsl(35 84% 30%);
+  --status-active-bg: hsl(41 88% 90%);
+  --status-blocked: hsl(3 66% 41%);
+  --status-blocked-bg: hsl(3 74% 94%);
+  --status-idle: hsl(218 14% 38%);
+  --status-idle-bg: hsl(152 12% 90%);
+
+  --selection-bg: hsl(41 90% 76%);
+  --selection-text: hsl(218 45% 13%);
+
+  --code-bg: hsl(152 14% 91%);
+  --code-border: hsl(152 12% 84%);
+
+  /* -- 6. Sizing ---------------------------------------------------------- */
+
+  /* Interactive controls. --control-md is the minimum comfortable tap target. */
+  --control-sm: 1.75rem;
+  --control-md: 2.25rem;
+  --control-lg: 2.75rem;
+
+  /* WCAG 2.2 minimum tap target. Hit areas may exceed the painted box. */
+  --tap-min: 1.5rem;
+
+  --icon-sm: 0.875rem;
+  --icon-md: 1rem;
+  --icon-lg: 1.25rem;
+
+  --avatar: 5.5rem;
+  /* The square mark in the header, sized to the cap height beside it. */
+  --mark: 0.6875rem;
+
+  /* -- 7. Borders --------------------------------------------------------- */
+
+  /* Kept because components name them, but in this world an edge is cut.
+     A "hairline" is the seam where one sheet ends and the next shows. */
+  --border-hairline: 1px;
+  --border-thick: 2px;
+  --border-marker: 4px;
+
+  /* The scallop: radius of the half-circles along a cut edge. */
+  --cut: 0.75rem;
+  --cut-sm: 0.5rem;
+  /* How far a pasted layer sits off the sheet beneath it. */
+  --paste-offset: 0.625rem;
+
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-full: 999px;
+
+  /* -- 8. Elevation ------------------------------------------------------- */
+
+  /* There is no elevation in this system. Depth is overlap: a sheet on a
+     sheet. These stay defined and empty so any component that still reaches
+     for a shadow gets nothing rather than breaking. */
+  --shadow-color: 218 45% 13%;
+  --shadow-none: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* -- 9. Motion ---------------------------------------------------------- */
+
+  /* A cut layer settles onto the stack: it drops a short distance and stops
+     dead. Paper does not bounce and it does not ease back out. */
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 0.85, 0.24, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* -- 10. State ---------------------------------------------------------- */
+
+  --opacity-disabled: 0.45;
+  --opacity-muted: 0.7;
+
+  --focus-ring: var(--border-thick) solid var(--accent);
+  --focus-offset: 2px;
+
+  /* Stacking order, named so no component invents its own number. */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-skip-link: 40;
+}
+
+/*
+  Dark. Deep graphite rather than pure black, so hairlines stay visible.
+  Amber gains luminance here and can carry small text, but the link treatment
+  stays the same for consistency.
+*/
+/* Dark: the same sheets cut from dark stock, on a darker board. The cut
+   colours stay unmixed — they lighten, they never desaturate to grey. */
+[data-theme='dark'] {
+  --board: hsl(219 52% 7%);
+
+  --surface: hsl(218 28% 14%);
+  --surface-raised: hsl(218 26% 18%);
+  --surface-sunken: hsl(219 32% 10%);
+  --surface-inset: hsl(218 24% 22%);
+
+  --text: hsl(152 16% 92%);
+  --text-muted: hsl(152 12% 74%);
+  --text-subtle: hsl(150 10% 62%);
+  --text-inverse: hsl(218 45% 13%);
+  --text-on-board: hsl(152 16% 88%);
+
+  --border: hsl(218 24% 22%);
+  --border-strong: hsl(218 20% 34%);
+  --border-control: hsl(218 20% 46%);
+
+  --rouge: hsl(4 82% 66%);
+  --marigold: hsl(42 92% 62%);
+  --sage: hsl(158 44% 56%);
+  --coral: hsl(9 78% 72%);
+
+  --accent-hover: hsl(4 88% 74%);
+  --accent-subtle: hsl(4 40% 20%);
+  --accent-contrast: hsl(218 45% 11%);
+  --accent-text: hsl(4 84% 74%);
+
+  --status-ok-bg: hsl(158 30% 16%);
+  --status-active: hsl(42 92% 62%);
+  --status-active-bg: hsl(40 42% 17%);
+  --status-blocked: hsl(4 82% 70%);
+  --status-blocked-bg: hsl(4 38% 19%);
+  --status-idle: hsl(150 10% 66%);
+  --status-idle-bg: hsl(218 22% 20%);
+
+  --selection-bg: hsl(41 62% 34%);
+  --selection-text: hsl(152 16% 94%);
+
+  --code-bg: hsl(219 30% 11%);
+  --code-border: hsl(218 22% 20%);
+}
+
+/*
+  Print is a third theme and is always light, so printing from dark mode still
+  gives ink on paper. Keeping it here means components stay colour-free.
+*/
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --surface: hsl(0 0% 100%);
+    --surface-raised: hsl(0 0% 100%);
+    --surface-sunken: hsl(0 0% 100%);
+    --surface-inset: hsl(0 0% 100%);
+
+    --text: hsl(0 0% 0%);
+    --text-muted: hsl(0 0% 12%);
+    --text-subtle: hsl(0 0% 30%);
+
+    --border: hsl(0 0% 62%);
+    --border-strong: hsl(0 0% 40%);
+    --border-control: hsl(0 0% 40%);
+
+    /* Colour prints as muddy grey on a mono printer. */
+    --accent: hsl(0 0% 0%);
+    --accent-text: hsl(0 0% 0%);
+    --accent-subtle: hsl(0 0% 100%);
+
+    --status-ok: hsl(0 0% 20%);
+    --status-active: hsl(0 0% 20%);
+    --status-blocked: hsl(0 0% 20%);
+    --status-idle: hsl(0 0% 20%);
+    --status-ok-bg: hsl(0 0% 100%);
+    --status-active-bg: hsl(0 0% 100%);
+    --status-blocked-bg: hsl(0 0% 100%);
+    --status-idle-bg: hsl(0 0% 100%);
+
+    --code-bg: hsl(0 0% 100%);
+    --code-border: hsl(0 0% 80%);
+
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+}

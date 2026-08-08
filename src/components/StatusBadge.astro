@@ -1,0 +1,23 @@
+---
+// The site's signature mark: a small status chip borrowed from extension
+// badges.
+//
+// It only ever shows real state — a project's current status, a series part, a
+// blocked route. It is never decoration, which is what keeps it meaningful
+// everywhere it appears.
+//
+// Styles live in styles/components.css as .badge / .badge--*.
+import type { Tone } from '../lib/status';
+
+interface Props {
+  tone?: Tone;
+  class?: string;
+}
+
+const { tone = 'idle', class: className }: Props = Astro.props;
+---
+
+<span class:list={['badge', `badge--${tone}`, className]}>
+  <span class="badge-dot" aria-hidden="true"></span>
+  <slot />
+</span>

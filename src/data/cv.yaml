@@ -1,0 +1,77 @@
+# CV content. Name, email, location and links come from src/data/site.ts.
+#
+# Facts that do not change between languages — company, title, dates, stack,
+# school — are written once as plain strings. Only prose is nested per
+# language as { en, vi }.
+
+headline:
+  en: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+  vi: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+
+experience:
+  - company: Vertex Labs
+    title: Senior Frontend Engineer
+    start: 2023-03
+    end: null # null renders as "Present" / "Hiện tại"
+    location:
+      en: Remote
+      vi: Làm việc từ xa
+    stack: [TypeScript, React, Node.js, Playwright]
+    highlights:
+      - en: Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.
+        vi: Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.
+      - en: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.
+        vi: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.
+      - en: Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.
+        vi: Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.
+
+  - company: Cobalt Interactive
+    title: Frontend Engineer
+    start: 2021-06
+    end: 2023-02
+    location:
+      en: Ho Chi Minh City
+      vi: Thành phố Hồ Chí Minh
+    stack: [JavaScript, Vue, Python]
+    highlights:
+      - en: Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.
+        vi: Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.
+      - en: Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.
+        vi: Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.
+
+projects:
+  - name: Tab Guard
+    url: https://github.com/minhnguyen/tab-guard
+    description:
+      en: Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit.
+      vi: Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit.
+
+  - name: IG HQ Downloader
+    url: https://github.com/minhnguyen/ig-hq-downloader
+    description:
+      en: Neque porro quisquam est qui dolorem ipsum quia dolor sit amet.
+      vi: Neque porro quisquam est qui dolorem ipsum quia dolor sit amet.
+
+education:
+  - institution: University of Science, VNU-HCM
+    qualification:
+      en: BSc Computer Science
+      vi: Cử nhân Khoa học Máy tính
+    start: 2017-09
+    end: 2021-05
+
+skills:
+  - group:
+      en: Languages
+      vi: Ngôn ngữ
+    items: [TypeScript, JavaScript, Python, SQL]
+
+  - group:
+      en: Browser extensions
+      vi: Tiện ích trình duyệt
+    items: [Manifest V3, Service workers, Content scripts]
+
+  - group:
+      en: Web
+      vi: Web
+    items: [React, Astro, Node.js, Tailwind CSS]

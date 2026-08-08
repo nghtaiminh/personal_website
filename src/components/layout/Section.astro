@@ -1,0 +1,46 @@
+---
+// A major band of a page, with the standard rhythm above it and an optional
+// mono eyebrow + heading.
+//
+// Spacing is applied as a top margin on every section except the first, so
+// sections compose in any order without anyone hand-tuning gaps.
+import Container from './Container.astro';
+
+interface Props {
+  /** Mono eyebrow above the heading. Use for what the section *is*. */
+  eyebrow?: string;
+  title?: string;
+  /** Renders the title visually hidden, when the heading is only for structure. */
+  titleHidden?: boolean;
+  width?: 'prose' | 'page' | 'wide';
+  flush?: boolean;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  titleHidden = false,
+  width = 'page',
+  flush = false,
+  class: className,
+} = Astro.props;
+---
+
+<section class:list={['mt-section first:mt-0', className]}>
+  <Container width={width} flush={flush}>
+    {
+      (eyebrow || title) && (
+        <header class:list={['mb-md', titleHidden && 'sr-only']}>
+          {/* With no separate title the eyebrow *is* the section heading, so
+              it is marked up as one. Same styling either way. */}
+          {eyebrow &&
+            (title ? <p class="label">{eyebrow}</p> : <h2 class="label">{eyebrow}</h2>)}
+          {title && <h2 class="mt-2xs text-xl text-ink">{title}</h2>}
+        </header>
+      )
+    }
+
+    <slot />
+  </Container>
+</section>

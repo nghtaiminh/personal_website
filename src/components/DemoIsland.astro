@@ -1,0 +1,24 @@
+---
+// Wrapper for an interactive demo embedded in an article.
+//
+// The demo is passed in with its own client:visible directive, so it costs
+// nothing until the reader scrolls to it and this component never needs to
+// know which framework the demo uses.
+
+interface Props {
+  /** Names the region for screen readers, e.g. "Popunder blocking demo". */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<section class="my-lg rounded-lg border border-line bg-raised p-sm" aria-label={label}>
+  <slot />
+
+  <noscript>
+    <p class="text-sm text-muted">
+      This demo needs JavaScript. The article around it does not.
+    </p>
+  </noscript>
+</section>

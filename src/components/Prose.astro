@@ -1,0 +1,123 @@
+---
+// Renders article body content for every collection.
+//
+// The Typography plugin ships its own colour palette. Leaving any of it in
+// place would put fixed colours on the page and break dark mode, so each
+// --tw-prose-* variable is pointed at a token instead.
+---
+
+<div class="prose-tokens prose max-w-none">
+  <slot />
+</div>
+
+<style>
+  .prose-tokens {
+    --tw-prose-body: var(--text);
+    --tw-prose-headings: var(--text);
+    --tw-prose-lead: var(--text-muted);
+    --tw-prose-links: var(--text);
+    --tw-prose-bold: var(--text);
+    --tw-prose-counters: var(--text-subtle);
+    --tw-prose-bullets: var(--border-strong);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--text-muted);
+    --tw-prose-quote-borders: var(--accent);
+    --tw-prose-captions: var(--text-subtle);
+    --tw-prose-code: var(--text);
+    --tw-prose-pre-code: var(--text);
+    --tw-prose-pre-bg: var(--code-bg);
+    --tw-prose-th-borders: var(--border-strong);
+    --tw-prose-td-borders: var(--border);
+
+    /* The plugin's inverted palette is unused: there is one palette and the
+       tokens under it change. Pointed at the same values so `prose-invert`
+       cannot reintroduce fixed colours by accident. */
+    --tw-prose-invert-body: var(--text);
+    --tw-prose-invert-headings: var(--text);
+    --tw-prose-invert-links: var(--text);
+    --tw-prose-invert-pre-bg: var(--code-bg);
+
+    font-size: var(--size-base);
+    line-height: var(--leading-relaxed);
+    max-width: var(--measure);
+  }
+
+  .prose-tokens :global(h2),
+  .prose-tokens :global(h3),
+  .prose-tokens :global(h4) {
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-snug);
+  }
+
+  .prose-tokens :global(h2) {
+    font-size: var(--size-xl);
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-xs);
+  }
+
+  .prose-tokens :global(h3) {
+    font-size: var(--size-lg);
+    margin-top: var(--space-lg);
+    margin-bottom: var(--space-2xs);
+  }
+
+  .prose-tokens :global(p),
+  .prose-tokens :global(ul),
+  .prose-tokens :global(ol) {
+    margin-block: var(--space-sm);
+  }
+
+  .prose-tokens :global(em) {
+    font-style: italic;
+  }
+
+  /* Links carry an amber underline rather than amber text, which would not
+     meet contrast at body size. */
+  .prose-tokens :global(a) {
+    text-decoration: none;
+    box-shadow: inset 0 -1px 0 0 var(--accent);
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .prose-tokens :global(a:hover) {
+    box-shadow: inset 0 calc(-1 * var(--border-marker)) 0 0 var(--accent);
+  }
+
+  .prose-tokens :global(:not(pre) > code) {
+    background-color: var(--code-bg);
+    border: var(--border-hairline) solid var(--code-border);
+    border-radius: var(--radius-sm);
+    padding: 0.1em 0.3em;
+    font-size: 0.875em;
+    font-weight: var(--weight-normal);
+  }
+
+  /* The plugin wraps inline code in backticks; drop them. */
+  .prose-tokens :global(:not(pre) > code)::before,
+  .prose-tokens :global(:not(pre) > code)::after {
+    content: none;
+  }
+
+  /* Wide code and tables scroll in their own box so the page never does. */
+  .prose-tokens :global(pre) {
+    background-color: var(--code-bg);
+    border: var(--border-hairline) solid var(--code-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    overflow-x: auto;
+    font-size: var(--size-sm);
+  }
+
+  .prose-tokens :global(table) {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    font-size: var(--size-sm);
+  }
+
+  .prose-tokens :global(blockquote) {
+    border-inline-start-width: var(--border-thick);
+    font-style: italic;
+    padding-inline-start: var(--space-sm);
+  }
+</style>

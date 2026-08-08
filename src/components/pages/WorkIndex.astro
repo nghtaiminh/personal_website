@@ -1,0 +1,62 @@
+---
+// Work index: projects and demos together.
+//
+// They are separate collections with different fields, but to a visitor they
+// make the same claim, so they share one page.
+import Section from '../layout/Section.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import Grid from '../layout/Grid.astro';
+import ProjectCard from '../ProjectCard.astro';
+import Panel from '../Panel.astro';
+import StatusBadge from '../StatusBadge.astro';
+import { getProjects, getDemos, slugFromId } from '../../lib/content';
+import { localePath, toLang, useTranslations } from '../../i18n/ui';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const projects = await getProjects(lang);
+const demos = await getDemos(lang);
+---
+
+<PageHeader title={t('work.title')} intro={t('work.intro')} />
+
+<Section title={t('work.projects')} titleHidden>
+  <Grid columns={2}>
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </Grid>
+</Section>
+
+{/* Nothing renders while there are no demos. An empty "coming soon" section
+    advertises the gap instead of hiding it. */}
+{
+  demos.length > 0 && (
+    <Section eyebrow={t('work.demos')}>
+      <Grid columns={2}>
+        {demos.map((demo) => (
+          <Panel
+            as="article"
+            title={demo.data.stack.join(' · ')}
+            interactive
+            class="group relative"
+          >
+            <StatusBadge slot="status" tone="active">
+              {t('work.demos')}
+            </StatusBadge>
+
+            <h3 class="text-lg text-ink">
+              <a
+                href={localePath(`/work/${slugFromId(demo.id)}`, lang)}
+                data-astro-prefetch
+                class="no-underline after:absolute after:inset-0 group-hover:text-accent-text"
+              >
+                {demo.data.title}
+              </a>
+            </h3>
+            <p class="mt-auto text-sm text-muted">{demo.data.summary}</p>
+          </Panel>
+        ))}
+      </Grid>
+    </Section>
+  )
+}

@@ -1,0 +1,89 @@
+---
+// A short silent loop. MP4 with a WebM source, never a GIF, and nothing
+// downloaded until it is on screen.
+//
+// Also holds the JavaScript half of the reduced-motion switch, because CSS
+// cannot pause a video that is already playing.
+
+interface Props {
+  /** Path to the .mp4. The .webm beside it is offered first. */
+  src: string;
+  poster: string;
+  /** Describes the motion for anyone who cannot see it. */
+  label: string;
+}
+
+const { src, poster, label } = Astro.props;
+const webmSrc = src.replace(/\.mp4$/, '.webm');
+---
+
+<video
+  class="loop w-full rounded-md border border-line bg-sunken"
+  poster={poster}
+  preload="none"
+  muted
+  loop
+  playsinline
+  aria-label={label}
+>
+  <source src={webmSrc} type="video/webm" />
+  <source src={src} type="video/mp4" />
+</video>
+
+<style>
+  .loop {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+</style>
+
+<script>
+  const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+  function pauseAllLoops() {
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video.loop')) {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }
+
+  function init() {
+    const motionQuery = matchMedia(REDUCED_MOTION);
+
+    // Respond to the setting changing, not just its value at load.
+    motionQuery.addEventListener('change', (event) => {
+      if (event.matches) pauseAllLoops();
+    });
+
+    if (motionQuery.matches) {
+      pauseAllLoops();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (matchMedia(REDUCED_MOTION).matches) return;
+
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) {
+            // Refused in low power mode; the poster frame stands in.
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: '96px' }
+    );
+
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video.loop')) {
+      // Cards play on hover instead, so they opt out of the observer.
+      if (video.closest('[data-hover-play]')) continue;
+      observer.observe(video);
+    }
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

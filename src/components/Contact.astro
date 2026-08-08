@@ -1,0 +1,64 @@
+---
+/*
+  The one place on the site that asks for a reply.
+
+  A mailto and a short list of profiles — no form. A form on a static site
+  means routing mail through a third party, which is a privacy surface and an
+  outage waiting to happen, in exchange for saving a reader one click.
+
+  The address is written out rather than hidden behind "get in touch", because
+  someone deciding whether to contact you wants to see what they are committing
+  to. It is not obfuscated: obfuscation costs real readers more than it costs
+  scrapers.
+*/
+import { Icon } from 'astro-icon/components';
+import Panel from './Panel.astro';
+import { site } from '../data/site';
+import { toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className }: Props = Astro.props;
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<Panel title={t('contact.title')} class={className}>
+  <p class="text-muted">{t('contact.intro')}</p>
+
+  <p>
+    <a href={`mailto:${site.email}`} class="link email">{site.email}</a>
+  </p>
+
+  {
+    site.socials.length > 0 && (
+      <ul class="mt-3xs flex flex-wrap gap-x-md gap-y-2xs">
+        {site.socials.map((social) => (
+          <li>
+            <a
+              href={social.url}
+              rel="me noopener noreferrer"
+              target="_blank"
+              class="icon-link text-sm text-muted"
+            >
+              <Icon name={social.icon} aria-hidden="true" />
+              {social.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Panel>
+
+<style>
+  /* Set in the display face and sized up so the address reads as the point
+     of the sheet rather than a footnote. */
+  .email {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 100, 'wght' 700;
+    font-size: var(--size-lg);
+    overflow-wrap: anywhere;
+  }
+</style>

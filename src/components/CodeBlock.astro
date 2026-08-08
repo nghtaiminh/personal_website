@@ -1,0 +1,97 @@
+---
+// Adds a copy button to a fenced code block. Highlighting and the <pre> styling
+// come from Shiki and Prose; the button is the only reason this exists.
+//
+// Usage in MDX:
+//   <CodeBlock>
+//   ```ts
+//   const x = 1;
+//   ```
+//   </CodeBlock>
+import { Icon } from 'astro-icon/components';
+---
+
+<div class="code-block" data-code-block>
+  <button type="button" class="copy" data-copy aria-label="Copy code">
+    <Icon name="lucide:copy" class="size-4 icon-copy" aria-hidden="true" />
+    <Icon name="lucide:check" class="size-4 icon-done" aria-hidden="true" />
+  </button>
+  <slot />
+</div>
+
+<style>
+  .code-block {
+    position: relative;
+  }
+
+  .copy {
+    position: absolute;
+    top: var(--space-2xs);
+    inset-inline-end: var(--space-2xs);
+    display: grid;
+    place-items: center;
+    padding: var(--space-3xs);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-raised);
+    color: var(--text-subtle);
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Shown on hover, but always reachable by keyboard. */
+  .code-block:hover .copy,
+  .copy:focus-visible {
+    opacity: 1;
+  }
+
+  .copy:hover {
+    color: var(--text);
+  }
+
+  .icon-copy,
+  .icon-done {
+    grid-area: 1 / 1;
+  }
+
+  .icon-done {
+    opacity: 0;
+    /* Success, not signal: amber fails 3:1 as the only cue that copy worked. */
+    color: var(--status-ok);
+  }
+
+  .copy[data-copied] .icon-copy {
+    opacity: 0;
+  }
+
+  .copy[data-copied] .icon-done {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const COPIED_FEEDBACK_MS = 1600;
+
+  function bindCopyButtons() {
+    for (const block of document.querySelectorAll<HTMLElement>('[data-code-block]')) {
+      const button = block.querySelector<HTMLButtonElement>('[data-copy]');
+      const code = block.querySelector('pre');
+      if (!button || !code) continue;
+
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          button.dataset.copied = '';
+          setTimeout(() => delete button.dataset.copied, COPIED_FEEDBACK_MS);
+        } catch {
+          // Clipboard unavailable over plain http; the text is still selectable.
+        }
+      });
+    }
+  }
+
+  bindCopyButtons();
+  document.addEventListener('astro:page-load', bindCopyButtons);
+</script>

@@ -1,0 +1,65 @@
+---
+// Writing index: posts and series parts, grouped by topic.
+//
+// Grouped rather than sorted by date, so a quiet few months read as a
+// reference library instead of an abandoned feed. Entries still show a date.
+import Section from '../layout/Section.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import StatusBadge from '../StatusBadge.astro';
+import { getPosts, getSeriesParts, groupByCluster } from '../../lib/content';
+import { localePath, toLang, useTranslations } from '../../i18n/ui';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const posts = await getPosts(lang);
+const seriesParts = await getSeriesParts(lang);
+const clusters = groupByCluster([...posts, ...seriesParts]);
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', {
+    year: 'numeric',
+    month: 'short',
+  }).format(date);
+
+type WritingEntry = (typeof clusters)[number]['items'][number];
+
+/** Series parts are labelled with their series; standalone posts are not. */
+const seriesTitleOf = (entry: WritingEntry) =>
+  'seriesId' in entry.data ? entry.data.seriesTitle : null;
+---
+
+<PageHeader width="prose" title={t('writing.title')} intro={t('writing.intro')} />
+
+{
+  clusters.map(({ cluster, items }) => (
+    <Section eyebrow={cluster} width="prose">
+      <ul class="entry-list">
+        {items.map((entry) => (
+          <li>
+            <a
+              href={localePath(`/writing/${entry.id}`, lang)}
+              data-astro-prefetch
+              class="entry"
+            >
+              <span class="flex flex-col gap-3xs">
+                {seriesTitleOf(entry) && (
+                  <StatusBadge tone="idle" class="self-start">
+                    {t('writing.series')} · {seriesTitleOf(entry)}
+                  </StatusBadge>
+                )}
+                <span class="entry-title">{entry.data.title}</span>
+                <span class="max-w-[var(--measure-narrow)] text-sm text-muted">
+                  {entry.data.summary}
+                </span>
+              </span>
+              <time datetime={entry.data.date.toISOString()} class="label shrink-0 tabular-nums">
+                {formatDate(entry.data.date)}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))
+}

@@ -1,0 +1,131 @@
+﻿---
+// The CV itself, built from src/data/cv.yaml.
+//
+// Shared by /cv and /vi/cv. One template and one data file means the two
+// languages cannot disagree about a job title or a date.
+import { getEntry } from 'astro:content';
+import { toLang, useTranslations } from '../i18n/ui';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const entry = await getEntry('cv', lang);
+if (!entry) throw new Error(`No CV data for "${lang}" in src/data/cv.yaml`);
+const cv = entry.data;
+
+const locale = lang === 'vi' ? 'vi-VN' : 'en-GB';
+
+/** "2023-01" -> "Jan 2023". Dates are stored once and formatted per language. */
+function formatMonth(value: string) {
+  const [year, month] = value.split('-');
+  const date = new Date(Number(year), Number(month ?? '1') - 1);
+  return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date);
+}
+
+/** An open-ended range reads as "Present" rather than a blank. */
+const formatRange = (start: string, end: string | null) =>
+  `${formatMonth(start)} — ${end ? formatMonth(end) : t('cv.present')}`;
+---
+
+<article class="cv">
+  <header class="cv-section">
+    <h1 class="text-3xl font-semibold tracking-tight text-ink">{cv.name}</h1>
+    <p class="mt-2xs text-lg text-muted">{cv.headline}</p>
+
+    <ul class="mt-xs flex flex-wrap items-center gap-x-sm gap-y-3xs text-sm text-muted">
+      <li>{cv.location}</li>
+      <li><a href={`mailto:${cv.email}`}>{cv.email}</a></li>
+      {cv.links.map((link) => (
+        <li><a href={link.url}>{link.label}</a></li>
+      ))}
+    </ul>
+  </header>
+
+  <section class="cv-section mt-lg">
+    <h2 class="label cv-heading">{t('cv.experience')}</h2>
+    {
+      cv.experience.map((role) => (
+        <div class="cv-entry mt-md">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-sm">
+            <h3 class="font-medium text-ink">
+              {role.title} · {role.company}
+            </h3>
+            <p class="text-sm tabular-nums text-subtle">{formatRange(role.start, role.end)}</p>
+          </div>
+
+          {role.location && <p class="text-sm text-subtle">{role.location}</p>}
+
+          <ul class="mt-2xs list-disc space-y-3xs ps-md text-muted marker:text-subtle">
+            {role.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+
+          {role.stack.length > 0 && (
+            <p class="mt-2xs text-sm text-subtle">{role.stack.join(' · ')}</p>
+          )}
+        </div>
+      ))
+    }
+  </section>
+
+  {
+    cv.projects.length > 0 && (
+      <section class="cv-section mt-lg">
+        <h2 class="label cv-heading">{t('cv.projects')}</h2>
+        {cv.projects.map((project) => (
+          <div class="cv-entry mt-xs">
+            <h3 class="font-medium text-ink">
+              {project.url ? <a href={project.url}>{project.name}</a> : project.name}
+            </h3>
+            <p class="text-muted">{project.description}</p>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <section class="cv-section mt-lg">
+    <h2 class="label cv-heading">{t('cv.education')}</h2>
+    {
+      cv.education.map((item) => (
+        <div class="cv-entry mt-xs flex flex-wrap items-baseline justify-between gap-x-sm">
+          <div>
+            <h3 class="font-medium text-ink">{item.qualification}</h3>
+            <p class="text-muted">{item.institution}</p>
+          </div>
+          <p class="text-sm tabular-nums text-subtle">{formatRange(item.start, item.end)}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="cv-section mt-lg">
+    <h2 class="label cv-heading">{t('cv.skills')}</h2>
+    <dl class="mt-xs space-y-2xs">
+      {
+        cv.skills.map((group) => (
+          <div class="cv-entry flex flex-wrap gap-x-2xs">
+            <dt class="font-medium text-ink">{group.group}:</dt>
+            <dd class="text-muted">{group.items.join(', ')}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</article>
+
+<style>
+  /* Extends .label with the section rule; the type comes from the class. */
+  .cv-heading {
+    border-block-end: var(--border-hairline) solid var(--border);
+    padding-block-end: var(--space-3xs);
+  }
+
+  /* Underlined rather than coloured, so the CV still reads correctly in
+     print, where the accent resolves to black. */
+  .cv :global(a) {
+    text-decoration: none;
+    box-shadow: inset 0 -1px 0 0 var(--accent);
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+// Frame for one piece of long-form content: a project, post, series part, or
+// demo write-up. All of them render through the same Prose component.
+//
+// What changes between them is the header, not the renderer: a project shows
+// its status because it is kept current, a post shows its date because it is a
+// snapshot.
+import Base from './Base.astro';
+import Container from '../components/layout/Container.astro';
+import Prose from '../components/Prose.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { toLang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Dated content only. Projects deliberately show none. */
+  date?: Date;
+  /** Tags, stack, or anything else that belongs in the mono line. */
+  meta?: string;
+  /** Live status, for pages that have one. */
+  status?: { label: string; tone: 'ok' | 'active' | 'blocked' | 'idle' };
+  translationHref?: string | null;
+}
+
+const { title, description, date, meta, status, translationHref = null } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+
+const dateLabel = date
+  ? new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(date)
+  : null;
+---
+
+<Base title={title} description={description} translationHref={translationHref}>
+  <Container width="prose" as="article">
+    <header class="head">
+      {
+        (dateLabel || status) && (
+          <div class="mb-xs flex flex-wrap items-center gap-xs">
+            {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
+            {dateLabel && date && (
+              <time datetime={date.toISOString()} class="label">
+                {dateLabel}
+              </time>
+            )}
+          </div>
+        )
+      }
+
+      <h1 class="text-3xl text-ink">{title}</h1>
+      <p class="intro mt-sm">{description}</p>
+
+      {meta && <p class="label mt-sm">{meta}</p>}
+    </header>
+
+    <Prose>
+      <slot />
+    </Prose>
+
+    {/* Series navigation and anything else that belongs after the body. */}
+    <slot name="after" />
+  </Container>
+</Base>
+
+<style>
+  .head {
+    margin-block-end: var(--space-lg);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--border-hairline) solid var(--border);
+  }
+</style>

@@ -1,0 +1,225 @@
+/*
+  Shared component classes — NEUTRAL BASE.
+
+  The visual world was removed; these are the structural minimums that keep
+  the markup working and readable. They carry layout, not character: no
+  decoration, no motif, no signature. Class names are unchanged so no
+  component needs editing when a direction is chosen.
+
+  The previous version, with the papercut world, is archived at
+  .impeccable/removed/cut-world/components.css
+*/
+
+@layer components {
+  /* ------------------------------------------------------------- type ---- */
+
+  .label {
+    font-size: var(--size-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .intro {
+    max-width: var(--measure-narrow);
+    font-size: var(--size-lg);
+    color: var(--text-muted);
+  }
+
+  .display {
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .lede {
+    padding-block-end: var(--space-sm);
+  }
+
+  /* ------------------------------------------------------------ links ---- */
+
+  .link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-min);
+    gap: var(--space-3xs);
+    text-decoration: none;
+    color: var(--accent-text);
+  }
+
+  .icon-link:hover {
+    text-decoration: underline;
+  }
+
+  .icon-link > svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    flex: none;
+  }
+
+  /* ---------------------------------------------------------- controls --- */
+
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3xs);
+    min-block-size: var(--control-md);
+    padding: var(--space-3xs) var(--space-2xs);
+    border: var(--border-hairline) solid var(--border-control);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .control:hover {
+    background-color: var(--surface-sunken);
+  }
+
+  .control--icon {
+    inline-size: var(--control-md);
+    padding: 0;
+  }
+
+  /* ------------------------------------------------------------ panel ---- */
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-sm);
+    border-block-end: var(--border-hairline) solid var(--border);
+  }
+
+  .panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+  }
+
+  /* ------------------------------------------------------------ badge ---- */
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: 0.1rem var(--space-2xs);
+    border-radius: var(--radius-sm);
+    font-size: var(--size-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    white-space: nowrap;
+  }
+
+  .badge-dot {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    flex: none;
+  }
+
+  .badge--ok {
+    color: var(--status-ok);
+    background-color: var(--status-ok-bg);
+  }
+
+  .badge--active {
+    color: var(--status-active);
+    background-color: var(--status-active-bg);
+  }
+
+  .badge--blocked {
+    color: var(--status-blocked);
+    background-color: var(--status-blocked-bg);
+  }
+
+  .badge--idle {
+    color: var(--status-idle);
+    background-color: var(--status-idle-bg);
+  }
+
+  /* Placeholders: state-as-material is gone with the papercut world. */
+  .layer--ok,
+  .layer--active,
+  .layer--blocked,
+  .layer--idle {
+    --layer: transparent;
+  }
+
+  /* ------------------------------------------------------- entry list ---- */
+
+  .entry-list > li + li {
+    border-block-start: var(--border-hairline) solid var(--border);
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding-block: var(--space-sm);
+    text-decoration: none;
+  }
+
+  .entry-title {
+    color: var(--text);
+  }
+
+  .entry:hover .entry-title {
+    text-decoration: underline;
+  }
+
+  @media (width >= 40rem) {
+    .entry {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+  }
+
+  /* ------------------------------------------------------- field rows ---- */
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-sunken);
+    font-family: var(--font-mono);
+    font-size: var(--size-2xs);
+    color: var(--text-subtle);
+  }
+
+  .field {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .field > dt {
+    inline-size: 4.5rem;
+    flex: none;
+  }
+
+  .field > dd {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+}

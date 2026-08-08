@@ -1,0 +1,43 @@
+---
+// About page body.
+import Container from '../layout/Container.astro';
+import Avatar from '../Avatar.astro';
+import Prose from '../Prose.astro';
+import Contact from '../Contact.astro';
+import { site } from '../../data/site';
+import { toLang, useTranslations } from '../../i18n/ui';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<Container width="prose">
+  <header class="flex flex-wrap items-center gap-md">
+    <Avatar alt={site.name} />
+    <div>
+      <p class="label">{t('about.title')}</p>
+      <h1 class="mt-2xs text-2xl text-ink">{site.name}</h1>
+      <p class="mt-3xs text-lg text-muted">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      </p>
+    </div>
+  </header>
+
+  <div class="mt-lg">
+    <Prose>
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+        veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+        commodo consequat.
+      </p>
+      <p>
+        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
+        dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+      </p>
+    </Prose>
+  </div>
+
+  <Contact class="mt-lg" />
+</Container>

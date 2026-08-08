@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import WritingIndex from '../../../components/pages/WritingIndex.astro';
+import { localePath, useTranslations } from '../../../i18n/ui';
+import { site } from '../../../data/site';
+
+const t = useTranslations('vi');
+---
+
+<Base
+  title={`${t('writing.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/writing', 'en')}
+>
+  <WritingIndex />
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import AboutBody from '../components/pages/AboutBody.astro';
+import { site } from '../data/site';
+import { localePath, useTranslations } from '../i18n/ui';
+
+const t = useTranslations('en');
+---
+
+<Base
+  title={`${t('about.title')} — ${site.name}`}
+  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
+  translationHref={localePath('/about', 'vi')}
+  person
+>
+  <AboutBody />
+</Base>

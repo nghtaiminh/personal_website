@@ -1,0 +1,38 @@
+---
+// A link with a leading or trailing icon. Used for repo/store links, "all
+// work", series prev/next, and the CV back link.
+//
+// Set `external` for off-site links: it adds rel/target, which is safer than
+// remembering both attributes at each call site.
+//
+// Styles live in styles/components.css as .icon-link.
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  href: string;
+  icon: string;
+  external?: boolean;
+  /** Puts the icon after the text, for "next"-style links. */
+  iconAfter?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  icon,
+  external = false,
+  iconAfter = false,
+  class: className,
+}: Props = Astro.props;
+---
+
+<a
+  href={href}
+  rel={external ? 'noopener noreferrer' : undefined}
+  target={external ? '_blank' : undefined}
+  class:list={['icon-link', className]}
+>
+  {!iconAfter && <Icon name={icon} aria-hidden="true" />}
+  <slot />
+  {iconAfter && <Icon name={icon} aria-hidden="true" />}
+</a>

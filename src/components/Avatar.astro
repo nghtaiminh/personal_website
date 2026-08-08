@@ -1,0 +1,56 @@
+---
+// Avatar that changes between themes. Placeholder art in public/images/.
+//
+// Both images stay in the DOM and only opacity changes, so switching is
+// instant with no second request and no layout shift.
+
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+---
+
+<span class="avatar">
+  <img
+    src="/images/avatar-light.svg"
+    alt={alt}
+    width="96"
+    height="96"
+    decoding="async"
+    class="variant light"
+  />
+  {/* Decorative: the light image above already carries the description. */}
+  <img
+    src="/images/avatar-dark.svg"
+    alt=""
+    aria-hidden="true"
+    width="96"
+    height="96"
+    decoding="async"
+    class="variant dark"
+  />
+</span>
+
+<style>
+  .avatar {
+    display: grid;
+    inline-size: var(--avatar);
+    block-size: var(--avatar);
+  }
+
+  .variant {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-sunken);
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  :global([data-theme='light']) .dark,
+  :global([data-theme='dark']) .light {
+    opacity: 0;
+  }
+</style>

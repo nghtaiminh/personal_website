@@ -1,0 +1,105 @@
+---
+// Shell for /cv. A sibling of Base, not a variant of it.
+//
+// Zero JavaScript is guaranteed by what is missing: no ClientRouter, no theme
+// toggle, no islands. The only script is the inline theme resolver in Head,
+// which is not a request.
+//
+// No PDF is stored in the repo. This page plus the print rules below is the
+// file people ask for.
+import Head from '../components/Head.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import IconLink from '../components/IconLink.astro';
+import { site } from '../data/site';
+import { localePath, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  translationHref: string | null;
+}
+
+const { title, description, translationHref } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<html lang={lang}>
+  <head>
+    <Head
+      title={title}
+      description={description}
+      person
+      translationHref={translationHref}
+    />
+  </head>
+  <body class="min-h-dvh bg-surface text-ink antialiased">
+    {/* Screen only: a way back, and a hint about printing. */}
+    <div
+      class="no-print mx-auto flex max-w-content items-center justify-between gap-md px-sm pt-sm"
+    >
+      <IconLink href={localePath('/', lang)} icon="lucide:arrow-left" class="text-sm text-muted">
+        {site.name}
+      </IconLink>
+      <p class="text-sm text-subtle">{t('cv.print')}</p>
+    </div>
+
+    <main class="mx-auto max-w-content px-sm py-lg">
+      <slot />
+    </main>
+
+    <div class="no-print mx-auto max-w-content px-sm pb-xl">
+      <LangSwitch href={translationHref} />
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  /* Layout only. Colours come from the print block in tokens.css.
+     One column of real text is also what CV parsers read best. */
+  @media print {
+    @page {
+      margin: 16mm 14mm;
+    }
+
+    html {
+      font-size: 10.5pt;
+    }
+
+    body {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+    }
+
+    main {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    /* A printed link saying only "GitHub" is useless. */
+    a[href^='http']::after {
+      content: ' (' attr(href) ')';
+      font-size: 0.85em;
+      color: var(--text-subtle);
+      word-break: break-all;
+    }
+
+    a {
+      text-decoration: none !important;
+    }
+
+    /* Never split a job or section across a page break. */
+    .cv-entry,
+    .cv-section {
+      break-inside: avoid;
+    }
+
+    h2 {
+      break-after: avoid;
+    }
+  }
+</style>

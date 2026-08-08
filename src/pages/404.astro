@@ -1,0 +1,73 @@
+---
+// 404 styled as a blocked-navigation notice.
+//
+// On topic rather than decorative: the site is largely about a popup blocker,
+// so the page speaks in the same vocabulary as the work. All markup and CSS.
+import Base from '../layouts/Base.astro';
+import Container from '../components/layout/Container.astro';
+import Panel from '../components/Panel.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import IconLink from '../components/IconLink.astro';
+import { localePath, useTranslations } from '../i18n/ui';
+
+const t = useTranslations('en');
+
+const details = [
+  { label: 'reason', value: 'no_such_route' },
+  { label: 'action', value: 'cancelled' },
+  { label: 'source', value: 'user_navigation' },
+];
+---
+
+<Base title="404 — Blocked" description="That page could not be found." translationHref={null}>
+  <Container width="prose" class="grid place-items-center py-2xl">
+    <Panel title="tab guard" class="notice w-full max-w-[24rem]">
+      <StatusBadge slot="status" tone="blocked">{t('error.404.title')}</StatusBadge>
+
+      {/* The notice reads as a heading but is built from a badge and a panel
+          strip, so the page had none. This gives it one without a second
+          visible title. */}
+      <h1 class="sr-only">Page not found</h1>
+
+      <p class="text-sm text-muted">Blocked a navigation to a page that does not exist.</p>
+
+      <dl class="fields">
+        {
+          details.map((detail) => (
+            <div class="field">
+              <dt>{detail.label}</dt>
+              <dd>{detail.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <IconLink
+        href={localePath('/', 'en')}
+        icon="lucide:arrow-left"
+        class="control mt-2xs self-start text-sm"
+      >
+        {t('error.404.back')}
+      </IconLink>
+    </Panel>
+  </Container>
+</Base>
+
+<style>
+  /* Settles into place once, like a notice that just appeared. Cancelled by
+     the reduced-motion rules in global.css. */
+  .notice {
+    animation: settle var(--duration-slow) var(--ease-out);
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(-0.4rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

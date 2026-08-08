@@ -1,0 +1,113 @@
+---
+// A project on the Work index, as a panel: title strip, status on the right,
+// summary and stack in the body. Hovering a card with a loop plays it.
+import type { CollectionEntry } from 'astro:content';
+import Panel from './Panel.astro';
+import StatusBadge from './StatusBadge.astro';
+import VideoLoop from './VideoLoop.astro';
+import IconLink from './IconLink.astro';
+import { slugFromId } from '../lib/content';
+import { STATUS_TONE } from '../lib/status';
+import { localePath, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const { title, summary, status, stack, links, video } = project.data;
+
+const href = localePath(`/work/${slugFromId(project.id)}`, lang);
+
+// Built as data so the three link types share one piece of markup.
+const externalLinks = [
+  { url: links.repo, icon: 'simple-icons:github', label: t('work.viewRepo') },
+  { url: links.store, icon: 'simple-icons:googlechrome', label: t('work.viewStore') },
+  { url: links.live, icon: 'lucide:external-link', label: t('work.viewLive') },
+].filter((link): link is { url: string; icon: string; label: string } => Boolean(link.url));
+---
+
+{/*
+  The header strip carries the stack and the status — metadata. The title
+  lives once, in the body, where it is big enough to scan.
+*/}
+<Panel
+  as="article"
+  title={stack.join(' · ')}
+  interactive
+  class="group relative"
+  data-hover-play={video ? '' : undefined}
+>
+  <StatusBadge slot="status" tone={STATUS_TONE[status]}>
+    {t(`status.${status}` as const)}
+  </StatusBadge>
+
+  {
+    video && (
+      <div class="overflow-hidden rounded-md bg-sunken">
+        <VideoLoop src={video.src} poster={video.poster} label={`${title} in use`} />
+      </div>
+    )
+  }
+
+  <h3 class="text-lg text-ink">
+    {/* The whole panel is clickable, but only the title takes focus — a card
+        with five tab stops is a keyboard hazard, not an affordance. */}
+    <a
+      href={href}
+      data-astro-prefetch
+      class="no-underline after:absolute after:inset-0 group-hover:text-accent-text"
+    >
+      {title}
+    </a>
+  </h3>
+
+  <p class="mt-auto max-w-[var(--measure-narrow)] text-sm text-muted">{summary}</p>
+
+  {/* Lifted above the panel-wide link so these stay clickable. */}
+  {
+    externalLinks.length > 0 && (
+      <ul class="relative z-raised flex flex-wrap gap-sm border-t border-line pt-xs text-sm">
+        {externalLinks.map((link) => (
+          <li>
+            <IconLink href={link.url} icon={link.icon} external class="text-muted">
+              {link.label}
+            </IconLink>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Panel>
+
+<script>
+  // Play on hover or keyboard focus, rewind on leave.
+  // Skipped under reduced motion, where the poster frame is the whole thing.
+  function bindHoverPlay() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    for (const card of document.querySelectorAll<HTMLElement>('[data-hover-play]')) {
+      const video = card.querySelector('video');
+      if (!video) continue;
+
+      const play = () => {
+        // Refused in low power mode; the poster frame stands in.
+        video.play().catch(() => {});
+      };
+      const rewind = () => {
+        video.pause();
+        video.currentTime = 0;
+      };
+
+      card.addEventListener('pointerenter', play);
+      card.addEventListener('pointerleave', rewind);
+      card.addEventListener('focusin', play);
+      card.addEventListener('focusout', rewind);
+    }
+  }
+
+  bindHoverPlay();
+  document.addEventListener('astro:page-load', bindHoverPlay);
+</script>

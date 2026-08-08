@@ -1,0 +1,182 @@
+---
+// Homepage. The board shows at the top; a sheet is pasted onto it carrying the
+// thesis, and the cut edge of the layer beneath shows along its base.
+//
+// The recent-writing block uses the same check as the nav, so the homepage
+// cannot link a section the nav is still hiding.
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import Grid from '../layout/Grid.astro';
+import ProjectCard from '../ProjectCard.astro';
+import IconLink from '../IconLink.astro';
+import Contact from '../Contact.astro';
+import { getFeaturedProjects, getPosts, isWritingPublic } from '../../lib/content';
+import { locationFor, site } from '../../data/site';
+import { localePath, toLang, useTranslations } from '../../i18n/ui';
+
+const RECENT_POST_COUNT = 3;
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const featuredProjects = await getFeaturedProjects(lang);
+const writingIsPublic = await isWritingPublic();
+const recentPosts = writingIsPublic ? (await getPosts(lang)).slice(0, RECENT_POST_COUNT) : [];
+---
+
+{/* The board. Everything above the fold is pasted onto it. */}
+<div class="board">
+  <Container class="board-inner">
+    <p class="label board-label">{locationFor(lang)}</p>
+
+    <div class="sheet">
+      {/* The argument is the hero, not the typography: this is the largest
+          thing on the page because it is the thing that has to land. */}
+      <h1 class="display lede sheet-thesis">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      </h1>
+
+      <p class="sheet-support">
+        Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut
+        enim ad minim veniam quis nostrud exercitation ullamco laboris.
+      </p>
+
+      {/* The action sits on the sheet, inline with the thesis — not a button
+          bar bolted underneath it. */}
+      <p class="sheet-action">
+        <a href={`mailto:${site.email}`} class="link email-line">{site.email}</a>
+      </p>
+    </div>
+  </Container>
+</div>
+
+<Section eyebrow={t('home.featured')}>
+  <Grid columns={2}>
+    {featuredProjects.map((project) => <ProjectCard project={project} />)}
+  </Grid>
+
+  <p class="mt-md">
+    <IconLink
+      href={localePath('/work', lang)}
+      icon="lucide:arrow-right"
+      iconAfter
+      class="text-sm text-muted"
+    >
+      {t('home.allWork')}
+    </IconLink>
+  </p>
+</Section>
+
+{
+  recentPosts.length > 0 && (
+    <Section eyebrow={t('home.recent')} width="prose">
+      <ul class="entry-list">
+        {recentPosts.map((post) => (
+          <li>
+            <a href={localePath(`/writing/${post.id}`, lang)} data-astro-prefetch class="entry">
+              <span class="flex flex-col gap-3xs">
+                <span class="entry-title">{post.data.title}</span>
+                <span class="text-sm text-muted">{post.data.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p class="mt-md">
+        <IconLink
+          href={localePath('/writing', lang)}
+          icon="lucide:arrow-right"
+          iconAfter
+          class="text-sm text-muted"
+        >
+          {t('home.allWriting')}
+        </IconLink>
+      </p>
+    </Section>
+  )
+}
+
+{/* The page ends on the invitation, not on a copyright line. */}
+<Section width="prose">
+  <Contact />
+</Section>
+
+<style>
+  /* The board runs full-bleed out of `main`'s padding and is the only place
+     the deep stock shows at full height. */
+  .board {
+    background-color: var(--board);
+    margin-block-start: calc(-1 * var(--space-xl));
+    padding-block: var(--space-xl) 0;
+  }
+
+  .board-label {
+    color: var(--text-on-board);
+    opacity: 0.72;
+  }
+
+  /*
+    The sheet. It is pasted onto the board and hangs below it, so its lower
+    half sits over the page's own background. Nothing here is a shadow: the
+    scalloped strip under it is the cut edge of the sheet itself.
+  */
+  .sheet {
+    position: relative;
+    margin-block-start: var(--space-md);
+    margin-block-end: calc(var(--section-gap) + var(--cut));
+    padding: var(--space-lg) var(--space-lg) var(--space-xl);
+    background-color: var(--surface);
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  /* The cut scallop along the sheet's bottom edge. Half-circles of the
+     sheet's own colour hanging past its end — the edge is cut, not drawn. */
+  .sheet::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: var(--cut);
+    background-image: radial-gradient(
+      circle at 50% 0,
+      var(--surface) calc(var(--cut) - 0.5px),
+      transparent var(--cut)
+    );
+    background-size: calc(var(--cut) * 2) 100%;
+    background-repeat: repeat-x;
+  }
+
+  .sheet-thesis {
+    max-width: 18ch;
+    font-size: var(--size-4xl);
+    color: var(--text);
+  }
+
+  .sheet-support {
+    max-width: var(--measure-narrow);
+    margin-block-start: var(--space-md);
+    font-size: var(--size-lg);
+    color: var(--text-muted);
+  }
+
+  .sheet-action {
+    margin-block-start: var(--space-md);
+  }
+
+  .email-line {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 100, 'wght' 700;
+    font-size: var(--size-lg);
+    overflow-wrap: anywhere;
+  }
+
+  /* Below the board the sheet needs room to hang; above 48rem it can sit
+     wider and the thesis gets its full measure. */
+  @media (width >= 48rem) {
+    .sheet {
+      padding: var(--space-xl) var(--space-xl) var(--space-2xl);
+    }
+  }
+</style>

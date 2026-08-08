@@ -1,0 +1,50 @@
+---
+// Vietnamese version of /writing/[...slug].
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Article from '../../../layouts/Article.astro';
+import SeriesNav from '../../../components/SeriesNav.astro';
+import { localePath } from '../../../i18n/ui';
+
+type WritingEntry = CollectionEntry<'posts'> | CollectionEntry<'series'>;
+
+export async function getStaticPaths() {
+  const [posts, series] = await Promise.all([getCollection('posts'), getCollection('series')]);
+  const all: WritingEntry[] = [...posts, ...series];
+
+  const isPublished = (entry: WritingEntry) =>
+    import.meta.env.PROD ? entry.data.draft !== true : true;
+
+  return all
+    .filter(isPublished)
+    .filter((entry) => entry.data.lang === 'vi')
+    .map((entry) => ({
+      params: { slug: entry.id },
+      // Each translation names its source, so the link back is known.
+      props: { entry, translationSlug: entry.data.translationOf ?? null },
+    }));
+}
+
+// Props come from getStaticPaths above, so their types are inferred.
+const { entry, translationSlug } = Astro.props;
+const { Content } = await render(entry);
+
+const isSeriesPart = 'seriesId' in entry.data;
+---
+
+<Article
+  title={entry.data.title}
+  description={entry.data.summary}
+  date={entry.data.date}
+  meta={entry.data.tags.join(' · ')}
+  translationHref={translationSlug ? localePath(`/writing/${translationSlug}`, 'en') : null}
+>
+  <Content />
+
+  {
+    isSeriesPart && (
+      <Fragment slot="after">
+        <SeriesNav entry={entry as CollectionEntry<'series'>} />
+      </Fragment>
+    )
+  }
+</Article>

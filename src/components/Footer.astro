@@ -1,0 +1,97 @@
+---
+// Site footer. Holds the language switch so the nav can stay at four items,
+// plus the ways to reach the site's owner.
+//
+// Icon-only links here, with the label as the accessible name: the footer is
+// scanned, not read, and the brand marks are recognised faster than the words.
+// The full version with addresses is the Contact block on /about.
+import { Icon } from 'astro-icon/components';
+import Container from './layout/Container.astro';
+import LangSwitch from './LangSwitch.astro';
+import { site } from '../data/site';
+import { isWritingPublic } from '../lib/content';
+import { localePath, toLang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  /** The same page in the other language, or null if it does not exist. */
+  translationHref: string | null;
+}
+
+const { translationHref } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+
+/* The feed is built either way; it is only advertised once Writing opens, for
+   the same reason the nav item is hidden — an empty feed reads as abandoned. */
+const showFeed = await isWritingPublic();
+---
+
+<footer class="mt-section border-t border-line">
+  <Container class="flex flex-col gap-sm py-lg sm:flex-row sm:items-center sm:justify-between">
+    <p class="label">&copy; {year} {site.name} · {t('footer.rights')}</p>
+
+    <div class="flex items-center gap-sm">
+      <ul class="flex items-center gap-2xs">
+        <li>
+          <a href={`mailto:${site.email}`} class="social" aria-label={t('contact.email')}>
+            <Icon name="lucide:mail" aria-hidden="true" />
+          </a>
+        </li>
+
+        {
+          site.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                rel="me noopener noreferrer"
+                target="_blank"
+                class="social"
+                aria-label={social.label}
+              >
+                <Icon name={social.icon} aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+
+        {
+          showFeed && (
+            <li>
+              <a
+                href={localePath('/rss.xml', lang)}
+                class="social"
+                aria-label={t('footer.feed')}
+              >
+                <Icon name="lucide:rss" aria-hidden="true" />
+              </a>
+            </li>
+          )
+        }
+      </ul>
+
+      <LangSwitch href={translationHref} />
+    </div>
+  </Container>
+</footer>
+
+<style>
+  .social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    color: var(--text-subtle);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .social:hover {
+    color: var(--text);
+  }
+
+  .social > svg {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+</style>
