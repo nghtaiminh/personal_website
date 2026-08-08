@@ -1,0 +1,53 @@
+name: Deploy
+
+# Pull requests run the gate only. Pushes to main run the gate and then deploy,
+# so a red typecheck cannot reach production.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys are ordered, never concurrent: two overlapping uploads to the same
+# Pages project race, and the loser silently becomes the live version.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Must be 0 errors, 0 warnings, 0 hints — `astro check` exits non-zero on
+      # any of the three.
+      - run: npx astro check
+
+      - run: npm run build
+
+      - name: Deploy to Cloudflare Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=personal-website --branch=main
+
+      - name: Summarise
+        if: steps.pages.outcome == 'success'
+        run: echo "${{ steps.pages.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

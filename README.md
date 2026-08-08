@@ -25,4 +25,7 @@ src/
   i18n/ui.ts   UI strings
 ```
 
+Pushes to `main` typecheck, build, and deploy to Cloudflare Pages
+(`.github/workflows/deploy.yml`).
+
 Working on this repo: see [AGENTS.md](./AGENTS.md).

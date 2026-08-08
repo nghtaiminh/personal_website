@@ -1,9 +1,8 @@
 # AGENTS.md
 
-Instructions for coding agents working in this repo. Structure, content model and
-deploy settings are in [README.md](./README.md); the visual system is in
-[DESIGN.md](./DESIGN.md). This file covers what is easy to break and how to check
-you did not break it.
+Instructions for coding agents working in this repo. Structure and commands are in
+[README.md](./README.md); the visual system is in [DESIGN.md](./DESIGN.md). This
+file covers what is easy to break and how to check you did not break it.
 
 ## Commands
 
@@ -124,11 +123,29 @@ help someone six months from now, delete it instead of writing it.
 Commit messages end with the message. No `Co-Authored-By` trailer, no generated-
 with footer.
 
+## Deploy
+
+`.github/workflows/deploy.yml` runs `astro check` then `astro build` on every
+pull request, and additionally deploys `dist/` to Cloudflare Pages on push to
+`main`. The typecheck is the gate — it must stay blocking.
+
+Node is pinned in `.nvmrc`; CI reads that file, so bumping it there is enough.
+
+Two things live outside the repo and will not error until they are wrong:
+
+- Repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- The Pages project name, hardcoded as `personal-website` in the deploy step. It
+  must match the project in the Cloudflare account or the upload 404s.
+
+`public/_headers` is Cloudflare's cache and security header format. It is copied
+into `dist/` verbatim and only takes effect once deployed, so a mistake in it is
+invisible locally.
+
 ## Known stale
 
-- `README.md` still describes a "Writing is hidden until three posts exist" gate
-  and an `isWritingPublic()` helper. Both were removed; the section always shows.
 - `DESIGN.md` says no visual system is committed. One is — see `tokens.css`.
-- `PRODUCT.md` Principle 2 ("never advertise what does not exist") described that
-  same removed gate.
-- `public/comps/` is leftover design comps and does not need to ship.
+- `PRODUCT.md` Principle 2 ("never advertise what does not exist") describes a
+  "Writing is hidden until three posts exist" gate that was removed; the section
+  always shows.
+- `PRODUCT.md` lists the domain as undecided. `minhnguyen.dev` is still a
+  placeholder and must agree between `astro.config.mjs` and `src/data/site.ts`.
