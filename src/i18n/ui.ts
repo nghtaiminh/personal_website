@@ -16,7 +16,7 @@ export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
 
 const en = {
-  'nav.work': 'Work',
+  'nav.work': 'Projects',
   'nav.writing': 'Writing',
   'nav.cv': 'CV',
   'nav.about': 'About',
@@ -28,8 +28,9 @@ const en = {
   'theme.dark': 'Dark',
 
   'lang.switch': 'Đọc bằng tiếng Việt',
+  'lang.none': 'No Vietnamese translation of this piece',
 
-  'work.title': 'Work',
+  'work.title': 'Projects',
   'work.intro': 'Things I have built and shipped.',
   'work.projects': 'Projects',
   'work.demos': 'Demos',
@@ -44,6 +45,14 @@ const en = {
   'writing.previous': 'Previous',
   'writing.next': 'Next',
   'writing.allParts': 'All parts',
+  'writing.partCount': '{n} parts',
+  'writing.none': 'Nothing published yet.',
+  'writing.minutes': '{n} min',
+  'writing.contents': 'Contents',
+  'writing.backToIndex': 'All writing',
+  'writing.tags': 'Filed under',
+  'writing.related': 'Related',
+  'writing.feed': 'New pieces are on the feed',
 
   'cv.title': 'CV',
   'cv.print': 'Print or save as PDF',
@@ -92,6 +101,7 @@ const vi: Record<UIKey, string> = {
   'theme.dark': 'Tối',
 
   'lang.switch': 'Read in English',
+  'lang.none': 'Chưa có bản tiếng Anh cho bài này',
 
   'work.title': 'Dự án',
   'work.intro': 'Những thứ tôi đã xây dựng và phát hành.',
@@ -108,6 +118,14 @@ const vi: Record<UIKey, string> = {
   'writing.previous': 'Trước',
   'writing.next': 'Tiếp',
   'writing.allParts': 'Tất cả các phần',
+  'writing.partCount': '{n} phần',
+  'writing.none': 'Chưa có bài nào.',
+  'writing.minutes': '{n} phút',
+  'writing.contents': 'Nội dung',
+  'writing.backToIndex': 'Tất cả bài viết',
+  'writing.tags': 'Thuộc chủ đề',
+  'writing.related': 'Liên quan',
+  'writing.feed': 'Bài mới có trên nguồn cấp',
 
   'cv.title': 'Hồ sơ',
   'cv.print': 'In hoặc lưu thành PDF',
@@ -165,7 +183,7 @@ export function useTranslations(lang: Lang) {
   };
 }
 
-/** Builds a path in the given language: localePath('/work', 'vi') -> '/vi/work'. */
+/** Builds a path in the given language: localePath('/projects', 'vi') -> '/vi/projects'. */
 export function localePath(path: string, lang: Lang): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   if (lang === defaultLang) return clean;

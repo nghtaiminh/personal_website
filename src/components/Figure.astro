@@ -1,10 +1,11 @@
 ---
-// A captioned image inside an article.
+// A captioned image inside an article, flush to the text column.
 //
-// Uses <Picture> rather than <Image> so the browser gets AVIF with a WebP
-// fallback; <Image> emits a single format. Astro writes the width and height
-// from the imported file, which is what keeps the page from jumping as images
-// load.
+// The expand is progressive: without JavaScript the figure is a link to the
+// full-size file; with it, that link is upgraded to a dialog.
+//
+// <Picture> gives AVIF with a WebP fallback, and Astro writes width and height
+// from the imported file so the page does not jump as images load.
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -13,19 +14,39 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   caption?: string;
+  /** Set false for images where detail does not reward a closer look. */
+  expandable?: boolean;
 }
 
-const { src, alt, caption } = Astro.props;
+const { src, alt, caption, expandable = true } = Astro.props;
 ---
 
 <figure class="figure">
-  <Picture src={src} alt={alt} formats={['avif', 'webp']} class="figure-img" />
+  {
+    expandable ? (
+      <a href={src.src} class="frame" data-expand aria-label={`Expand: ${alt}`}>
+        <Picture src={src} alt={alt} formats={['avif', 'webp']} class="figure-img" />
+        <span class="hint" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M6 1H1v5M10 15h5v-5M1 10v5h5M15 6V1h-5" />
+          </svg>
+        </span>
+      </a>
+    ) : (
+      <Picture src={src} alt={alt} formats={['avif', 'webp']} class="figure-img" />
+    )
+  }
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
   .figure {
     margin-block: var(--space-lg);
+  }
+
+  .frame {
+    position: relative;
+    display: block;
   }
 
   .figure-img {
@@ -36,10 +57,155 @@ const { src, alt, caption } = Astro.props;
     background-color: var(--surface-sunken);
   }
 
+  /* Corner rather than centre, and only firms up on hover. */
+  .hint {
+    position: absolute;
+    inset-block-start: var(--space-2xs);
+    inset-inline-end: var(--space-2xs);
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--text-subtle);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .frame:hover .hint,
+  .frame:focus-visible .hint {
+    opacity: 1;
+    color: var(--accent);
+  }
+
+  /* No hover on touch, so coarse pointers get it permanently at low contrast. */
+  @media (hover: none) {
+    .hint {
+      opacity: 0.75;
+    }
+  }
+
   figcaption {
     margin-top: var(--space-2xs);
     color: var(--text-subtle);
     font-size: var(--size-sm);
     line-height: var(--leading-snug);
   }
+</style>
+
+<script>
+  /*
+    Upgrades every expandable figure to an in-page dialog: one delegated
+    listener for the document, and one dialog built on first use.
+  */
+  function mountExpand() {
+    if (document.querySelector('dialog[data-expand-dialog]')) return;
+
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('data-expand-dialog', '');
+    dialog.className = 'expand-dialog';
+    /* Built here, not in the markup: a sourceless <img> is a broken box. */
+    const image = document.createElement('img');
+    image.alt = '';
+
+    /* Esc and the backdrop close it too, but neither is discoverable and
+       neither is reachable on touch. */
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'expand-close';
+    close.setAttribute('aria-label', 'Close');
+    close.innerHTML =
+      '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    close.addEventListener('click', () => dialog.close());
+
+    dialog.append(close, image);
+    document.body.append(dialog);
+
+    /* Capture phase: ClientRouter also listens for same-origin link clicks and
+       on the bubble phase navigates to the raw image file first. */
+    document.addEventListener(
+      'click',
+      (event) => {
+        const link = (event.target as HTMLElement)?.closest('a[data-expand]');
+        if (link) {
+          event.preventDefault();
+          event.stopPropagation();
+          const inner = link.querySelector('img');
+          image.src = (link as HTMLAnchorElement).href;
+          image.alt = inner?.getAttribute('alt') ?? '';
+          dialog.showModal();
+          return;
+        }
+        // Clicking the backdrop closes: the dialog element IS the backdrop.
+        if (event.target === dialog) dialog.close();
+      },
+      true
+    );
+  }
+
+  mountExpand();
+  document.addEventListener('astro:page-load', mountExpand);
+</script>
+
+<style is:global>
+  /*
+    A column, not absolute positioning: the close button sits above the image in
+    flow so a landscape diagram can never cover it. The image is capped short of
+    the viewport so the page stays visible around it.
+
+    `display` is scoped to [open] — setting it on the bare selector overrides the
+    display:none a closed <dialog> relies on.
+  */
+  .expand-dialog {
+    /* A <dialog> centres itself with `margin: auto`, which the reset zeroes —
+       without this it sits against the left edge. */
+    margin: auto;
+    max-inline-size: 78vw;
+    max-block-size: 84dvh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .expand-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2xs);
+  }
+
+  .expand-dialog img {
+    display: block;
+    max-inline-size: 78vw;
+    /* Room for the button row above. */
+    max-block-size: calc(84dvh - var(--control-lg) - var(--space-md));
+    inline-size: auto;
+    block-size: auto;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+  }
+
+  .expand-dialog::backdrop {
+    background-color: var(--backdrop);
+  }
+
+  .expand-close {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-lg);
+    block-size: var(--control-lg);
+    flex: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .expand-close:hover {
+    color: var(--accent);
+  }
+
 </style>

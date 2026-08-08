@@ -1,8 +1,6 @@
 ﻿---
-// The CV itself, built from src/data/cv.yaml.
-//
-// Shared by /cv and /vi/cv. One template and one data file means the two
-// languages cannot disagree about a job title or a date.
+// The CV itself, built from src/data/cv.yaml. One template and one data file for
+// both languages, so they cannot disagree about a job title or a date.
 import { getEntry } from 'astro:content';
 import { toLang, useTranslations } from '../i18n/ui';
 
@@ -32,7 +30,7 @@ const formatRange = (start: string, end: string | null) =>
     <h1 class="text-3xl font-semibold tracking-tight text-ink">{cv.name}</h1>
     <p class="mt-2xs text-lg text-muted">{cv.headline}</p>
 
-    <ul class="mt-xs flex flex-wrap items-center gap-x-sm gap-y-3xs text-sm text-muted">
+    <ul class="contact-line mt-xs flex flex-wrap items-center gap-x-sm gap-y-3xs text-sm text-muted">
       <li>{cv.location}</li>
       <li><a href={`mailto:${cv.email}`}>{cv.email}</a></li>
       {cv.links.map((link) => (
@@ -75,9 +73,16 @@ const formatRange = (start: string, end: string | null) =>
         <h2 class="label cv-heading">{t('cv.projects')}</h2>
         {cv.projects.map((project) => (
           <div class="cv-entry mt-xs">
-            <h3 class="font-medium text-ink">
-              {project.url ? <a href={project.url}>{project.name}</a> : project.name}
-            </h3>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-sm">
+              <h3 class="font-medium text-ink">
+                {project.url ? <a href={project.url}>{project.name}</a> : project.name}
+              </h3>
+              {project.url && (
+                <p class="cv-host text-sm text-subtle">
+                  {project.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                </p>
+              )}
+            </div>
             <p class="text-muted">{project.description}</p>
           </div>
         ))}
@@ -102,11 +107,11 @@ const formatRange = (start: string, end: string | null) =>
 
   <section class="cv-section mt-lg">
     <h2 class="label cv-heading">{t('cv.skills')}</h2>
-    <dl class="mt-xs space-y-2xs">
+    <dl class="cv-skills mt-xs">
       {
         cv.skills.map((group) => (
-          <div class="cv-entry flex flex-wrap gap-x-2xs">
-            <dt class="font-medium text-ink">{group.group}:</dt>
+          <div class="cv-entry cv-skill">
+            <dt class="font-medium text-ink">{group.group}</dt>
             <dd class="text-muted">{group.items.join(', ')}</dd>
           </div>
         ))
@@ -127,5 +132,44 @@ const formatRange = (start: string, end: string | null) =>
   .cv :global(a) {
     text-decoration: none;
     box-shadow: inset 0 -1px 0 0 var(--accent);
+  }
+
+  /* These paint about 20px tall, under the WCAG 2.5.8 minimum, and are list
+     items so the inline-in-text exemption does not apply. Screen only — the
+     print sheet has no tap targets. */
+  @media screen {
+    .contact-line a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--tap-min);
+    }
+  }
+
+  /* The values start on a common line rather than after a label of whatever
+     length, which is the difference between a list you scan and one you read. */
+  .cv-skills {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .cv-skill {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+
+  /* One column on a phone and on paper at small margins, where 9rem of label
+     leaves too little for the values. */
+  @media (width < 34rem) {
+    .cv-skill {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  /* The repo host, opposite the project name, so Experience, Projects and
+     Education all resolve to the same right edge. */
+  .cv-host {
+    font-variant-numeric: tabular-nums;
   }
 </style>

@@ -1,9 +1,6 @@
 ---
-// A link with a leading or trailing icon. Used for repo/store links, "all
-// work", series prev/next, and the CV back link.
-//
-// Set `external` for off-site links: it adds rel/target, which is safer than
-// remembering both attributes at each call site.
+// A link with a leading or trailing icon. `external` adds rel/target together,
+// rather than relying on each call site to remember both.
 //
 // Styles live in styles/components.css as .icon-link.
 import { Icon } from 'astro-icon/components';

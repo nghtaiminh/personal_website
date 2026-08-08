@@ -20,35 +20,93 @@ const t = useTranslations(toLang(Astro.currentLocale));
 </button>
 
 <style>
-  /* Overrides .control's flex so both icons can stack in one cell. */
+  /* A window, not a chip: the button's own surface is removed so the sky and
+     the sun/moon are all that show. */
   .toggle {
     display: grid;
     place-items: center;
+    overflow: hidden;
+    background-color: transparent;
+    background-image: none;
+    /* Required, not tidiness: .control's grain sets background-size: 140px and
+       background-blend-mode: multiply, and both are inherited. The size tiles
+       the stars off this 36px button and multiply blends them into the sky. */
+    background-size: auto;
+    background-blend-mode: normal;
+    transition:
+      background-color var(--duration-slow) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
-  /* Both icons share one grid cell; the theme decides which is visible. */
+  /* Star field: hard colour stops so each dot is a solid disc, varied in size
+     and brightness, and all kept outside the middle 28-72% where the moon sits. */
+  :global([data-theme='dark']) .toggle {
+    background-color: var(--night);
+    background-image:
+      radial-gradient(circle at 21% 26%, var(--star) 0 1.4px, transparent 1.5px),
+      radial-gradient(circle at 70% 18%, var(--star-dim) 0 1px, transparent 1.1px),
+      radial-gradient(circle at 84% 47%, var(--star) 0 1.2px, transparent 1.3px),
+      radial-gradient(circle at 22% 60%, var(--star-dim) 0 1px, transparent 1.1px),
+      radial-gradient(circle at 12% 72%, var(--star) 0 1.2px, transparent 1.3px),
+      radial-gradient(circle at 57% 82%, var(--star-dim) 0 0.9px, transparent 1px),
+      radial-gradient(circle at 88% 78%, var(--star) 0 1px, transparent 1.1px),
+      radial-gradient(circle at 46% 12%, var(--star-dim) 0 0.9px, transparent 1px),
+      radial-gradient(circle at 76% 66%, var(--star) 0 1.1px, transparent 1.2px);
+    background-repeat: no-repeat;
+  }
+
+  /* Sun and moon travel one wheel: dark runs it downward so the sun sets. */
   .sun,
   .moon {
     grid-area: 1 / 1;
     inline-size: var(--icon-md);
     block-size: var(--icon-md);
-    transition: opacity var(--duration-fast) var(--ease-out);
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
   }
 
-  :global([data-theme='light']) .moon,
-  :global([data-theme='dark']) .sun {
+  :global([data-theme='light']) .sun {
+    translate: 0 0;
+    opacity: 1;
+    color: var(--sun);
+  }
+
+  :global([data-theme='light']) .moon {
+    translate: 0 -190%;
     opacity: 0;
   }
+
+  :global([data-theme='dark']) .sun {
+    translate: 0 190%;
+    opacity: 0;
+  }
+
+  :global([data-theme='dark']) .moon {
+    translate: 0 0;
+    opacity: 1;
+    color: var(--moon);
+  }
+
+  /* .control tints on hover; here the scene owns the colour. */
+  .toggle:hover .sun,
+  .toggle:hover .moon {
+    color: inherit;
+  }
+
+  :global([data-theme='light']) .toggle:hover .sun {
+    color: var(--sun);
+  }
+
+  :global([data-theme='dark']) .toggle:hover .moon {
+    color: var(--moon);
+  }
+
 </style>
 
 <style is:global>
-  /*
-    Only the incoming snapshot animates; the outgoing one is held still
-    underneath, so the new theme looks like it floods in from the cursor.
-
-    Scoped to .theme-wipe so ordinary navigation keeps the default transition.
-    Reduced motion cancels this in global.css and the script skips it entirely.
-  */
+  /* Only the incoming snapshot animates, so the new theme floods in from the
+     cursor. Scoped to .theme-wipe so navigation keeps the default transition. */
   html.theme-wipe::view-transition-old(root) {
     animation: none;
     z-index: 0;
@@ -95,8 +153,7 @@ const t = useTranslations(toLang(Astro.currentLocale));
       return;
     }
 
-    // The circle has to reach the corner furthest from the click, or it stops
-    // short and leaves a ring of the old theme.
+    // Must reach the furthest corner, or it leaves a ring of the old theme.
     const { clientX: x, clientY: y } = event;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 

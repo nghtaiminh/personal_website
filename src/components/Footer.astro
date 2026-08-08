@@ -1,15 +1,11 @@
 ---
-// Site footer. Holds the language switch so the nav can stay at four items,
-// plus the ways to reach the site's owner.
-//
-// Icon-only links here, with the label as the accessible name: the footer is
-// scanned, not read, and the brand marks are recognised faster than the words.
-// The full version with addresses is the Contact block on /about.
+// Site footer: the language switch, so the nav can stay at four items, plus the
+// contact links. Icon-only with the label as the accessible name; the full
+// version with addresses is the Contact block on /about.
 import { Icon } from 'astro-icon/components';
 import Container from './layout/Container.astro';
 import LangSwitch from './LangSwitch.astro';
 import { site } from '../data/site';
-import { isWritingPublic } from '../lib/content';
 import { localePath, toLang, useTranslations } from '../i18n/ui';
 
 interface Props {
@@ -22,9 +18,6 @@ const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
 
-/* The feed is built either way; it is only advertised once Writing opens, for
-   the same reason the nav item is hidden — an empty feed reads as abandoned. */
-const showFeed = await isWritingPublic();
 ---
 
 <footer class="mt-section border-t border-line">
@@ -55,19 +48,11 @@ const showFeed = await isWritingPublic();
           ))
         }
 
-        {
-          showFeed && (
-            <li>
-              <a
-                href={localePath('/rss.xml', lang)}
-                class="social"
-                aria-label={t('footer.feed')}
-              >
-                <Icon name="lucide:rss" aria-hidden="true" />
-              </a>
-            </li>
-          )
-        }
+        <li>
+          <a href={localePath('/rss.xml', lang)} class="social" aria-label={t('footer.feed')}>
+            <Icon name="lucide:rss" aria-hidden="true" />
+          </a>
+        </li>
       </ul>
 
       <LangSwitch href={translationHref} />

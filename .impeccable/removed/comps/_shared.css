@@ -1,0 +1,16 @@
+/* Shared reset + the one face we already own. Comps differ in structure,
+   scale and rhythm — not in typeface — so the comparison stays about the
+   design and not about which font happened to load. */
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-style:italic;font-weight:400;font-display:swap;
+  src:url('/fonts/be-vietnam-pro-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;
+  src:url('/fonts/be-vietnam-pro-latin-600-normal.woff2') format('woff2')}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif}
+a{color:inherit}
+.comp-tag{position:fixed;right:0;bottom:0;z-index:99;padding:.4rem .7rem;
+  font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  background:#111;color:#fff}

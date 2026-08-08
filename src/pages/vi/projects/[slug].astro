@@ -1,5 +1,5 @@
 ---
-// Vietnamese version of /work/[slug].
+// Vietnamese version of /projects/[slug].
 import { getCollection, render } from 'astro:content';
 import Article from '../../../layouts/Article.astro';
 import { getTranslatedWorkSlugs, langFromId, slugFromId } from '../../../lib/content';
@@ -42,7 +42,7 @@ const status =
   description={entry.data.summary}
   status={status}
   meta={entry.data.stack.join(' · ')}
-  translationHref={hasTranslation ? localePath(`/work/${slug}`, 'en') : null}
+  translationHref={hasTranslation ? localePath(`/projects/${slug}`, 'en') : null}
 >
   <Content />
 </Article>

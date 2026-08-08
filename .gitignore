@@ -9,41 +9,41 @@ node_modules/
 # logs
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
 
-
 # environment variables
-.env
-.env.production
+.env*
+!.env.example
 
-# macOS-specific files
+# OS files
 .DS_Store
+Thumbs.db
+desktop.ini
 
-# jetbrains setting folder
+# editor and tooling settings
 .idea/
-
-# No PDF is ever committed (spec §5, and an explicit §15 acceptance criterion).
-#
-# The drift bug this prevents: a .docx in Drive, a .pdf uploaded to the site,
-# and a hand-written HTML CV page eventually disagreeing about job titles,
-# undetected because you never read your own site.
-#
-# /cv renders from src/data/cv.yaml and the print stylesheet produces the file
-# on demand. If you need one to upload to an application portal, print the page.
-*.pdf
-
-# Vendored agent skills. Reinstall with `npx skills add higgsfield-ai/skills`;
-# skills-lock.json records exactly which versions. Keeping the tree out of the
-# repo also keeps Tailwind from generating dead utilities off documentation
-# prose — see the `source(none)` scoping in src/styles/global.css.
-.agents/
-
-# Editor settings, matching .idea/ above.
 .vscode/
 .claude/
 
-# Third-party reference renders, re-downloadable. The rest of .impeccable/ IS
-# committed on purpose: .impeccable/removed/ is the only copy of the two
-# retired visual worlds.
+# scratch. Anything named *.tmp.* or *.tmp/ is working state, never committed.
+*.tmp.*
+*.tmp/
+
+# No PDF is committed. /cv renders from src/data/cv.yaml and the print
+# stylesheet produces one on demand, so a stored file can only go stale
+# against the page.
+*.pdf
+
+# Vendored agent skills. Reinstall with `npx skills add higgsfield-ai/skills`;
+# skills-lock.json records the versions. Keeping the tree out also stops
+# Tailwind generating dead utilities off documentation prose — see the
+# `source(none)` scoping in src/styles/global.css.
+.agents/
+
+# Product notes stay local.
+PRODUCT.md
+
+# Third-party reference renders, re-downloadable. The rest of .impeccable/ is
+# committed on purpose: .impeccable/removed/ is the only copy of the retired
+# visual worlds and the typography comps.
 .impeccable/refs/

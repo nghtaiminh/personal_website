@@ -1,8 +1,5 @@
 ---
-// One project or demo page. /vi/work/[slug] mirrors this.
-//
-// Both collections resolve here because they share a destination, and both
-// render through the same Article layout.
+// One project or demo page, for both collections. /vi/projects/[slug] mirrors this.
 import { getCollection, render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import { getTranslatedWorkSlugs, langFromId, slugFromId } from '../../lib/content';
@@ -48,7 +45,7 @@ const status =
   description={entry.data.summary}
   status={status}
   meta={entry.data.stack.join(' · ')}
-  translationHref={hasTranslation ? localePath(`/work/${slug}`, 'vi') : null}
+  translationHref={hasTranslation ? localePath(`/projects/${slug}`, 'vi') : null}
 >
   <Content />
 </Article>

@@ -1,9 +1,9 @@
 ---
-// A short silent loop. MP4 with a WebM source, never a GIF, and nothing
+// A short silent loop: MP4 with a WebM source, never a GIF, and nothing
 // downloaded until it is on screen.
 //
-// Also holds the JavaScript half of the reduced-motion switch, because CSS
-// cannot pause a video that is already playing.
+// Holds the JavaScript half of the reduced-motion switch, since CSS cannot pause
+// a video that is already playing.
 
 interface Props {
   /** Path to the .mp4. The .webm beside it is offered first. */
@@ -31,9 +31,11 @@ const webmSrc = src.replace(/\.mp4$/, '.webm');
 </video>
 
 <style>
+  /* Intrinsic aspect, so a clip is never cropped inside an article. Surfaces
+     that need a uniform tile shape impose one on their own wrapper. */
   .loop {
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
+    inline-size: 100%;
+    block-size: auto;
   }
 </style>
 

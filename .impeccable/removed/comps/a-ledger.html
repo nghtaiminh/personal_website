@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comp A — Ledger</title>
+<link rel="stylesheet" href="/comps/_shared.css">
+<style>
+/*
+  A — LEDGER
+  A narrow left rail carries every fact; the wide right column carries every
+  sentence. The rail is the idea: dates, states and labels never interrupt
+  prose, they sit beside it, aligned. Rules appear only where the rail meets
+  the column, because that is the only place a division is real.
+*/
+:root{
+  --ink:#16181c; --muted:#54585f; --faint:#8b9099;
+  --paper:#fbfbfa; --line:#e2e2df; --mark:#1b4d3e;
+  --rail:11rem; --gap:3rem; --measure:34rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e8e8e5;--muted:#a6a8ad;--faint:#6f747c;--paper:#141518;--line:#2a2b2f;--mark:#7fc4a8}
+}
+body{background:var(--paper);color:var(--ink);font-size:16.5px;line-height:1.62}
+.wrap{max-width:calc(var(--rail) + var(--gap) + var(--measure));margin-inline:auto;padding:0 1.5rem}
+
+/* the row: rail + column, aligned on a shared baseline */
+.row{display:grid;grid-template-columns:var(--rail) 1fr;gap:var(--gap);
+  padding-block:2.25rem;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rail{font-size:12.5px;line-height:1.5;color:var(--faint);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.rail b{display:block;font-weight:600;color:var(--muted)}
+
+header.top{display:flex;justify-content:space-between;align-items:baseline;
+  padding-block:1.5rem 0;font-size:13px;color:var(--muted)}
+header.top nav{display:flex;gap:1.25rem}
+header.top a{text-decoration:none}
+header.top a:hover{text-decoration:underline;text-underline-offset:3px}
+.name{font-weight:600;color:var(--ink);letter-spacing:-.01em}
+
+/* the opening statement: not big, just alone */
+.thesis{padding-block:5.5rem 4rem;max-width:var(--measure)}
+.thesis h1{font-size:1.9rem;line-height:1.28;font-weight:600;letter-spacing:-.021em;
+  text-wrap:balance}
+.thesis p{margin-top:1.25rem;color:var(--muted);font-size:1.0625rem}
+.thesis .where{font-size:12.5px;color:var(--faint);margin-bottom:1.5rem;
+  letter-spacing:.02em}
+
+h2.sec{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--faint)}
+.item h3{font-size:1.0625rem;font-weight:600;letter-spacing:-.008em}
+.item p{margin-top:.35rem;color:var(--muted);font-size:.95rem;max-width:30rem}
+.item .links{margin-top:.6rem;display:flex;gap:1rem;font-size:.85rem}
+.item .links a{color:var(--muted);text-decoration:none;
+  border-bottom:1px solid var(--line);padding-bottom:1px}
+.item .links a:hover{color:var(--ink);border-color:currentColor}
+.item + .item{margin-top:1.75rem}
+
+/* state lives in the rail, as a word and a small square. no pills. */
+.state{display:inline-flex;align-items:center;gap:.4rem}
+.state::before{content:'';width:7px;height:7px;background:var(--mark);flex:none}
+.state.idle::before{background:var(--faint)}
+
+.close{padding-block:2.25rem 5rem;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:var(--rail) 1fr;gap:var(--gap)}
+.close a.mail{font-size:1.25rem;font-weight:600;text-decoration:none;
+  letter-spacing:-.015em;border-bottom:2px solid var(--mark);padding-bottom:2px}
+.close p{margin-top:.6rem;color:var(--muted);font-size:.95rem;max-width:28rem}
+
+@media (max-width:46rem){
+  .row,.close{grid-template-columns:1fr;gap:.75rem}
+  .rail{display:flex;gap:1rem;flex-wrap:wrap}
+  .rail b{display:inline}
+  .thesis{padding-block:3rem 2.5rem}
+  .thesis h1{font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="name">Minh Nguyen</span>
+    <nav>
+      <a href="#">Work</a><a href="#">CV</a><a href="#">About</a>
+    </nav>
+  </header>
+
+  <section class="thesis">
+    <p class="where">Frontend engineer · Ho Chi Minh City</p>
+    <h1>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</h1>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
+       ut aliquip ex ea commodo consequat duis aute irure.</p>
+  </section>
+
+  <div class="row">
+    <div class="rail"><b>Selected work</b>2023 — now</div>
+    <div>
+      <div class="item">
+        <h3>Tab Guard</h3>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do
+           eiusmod tempor incididunt ut labore.</p>
+        <div class="links"><a href="#">Repository</a><a href="#">Chrome Web Store</a></div>
+      </div>
+      <div class="item">
+        <h3>IG HQ Downloader</h3>
+        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem
+           accusantium doloremque laudantium.</p>
+        <div class="links"><a href="#">Repository</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="rail">
+      <b>State</b>
+      <span class="state">Refactoring</span><br>
+      <span class="state idle">Shipped</span>
+    </div>
+    <div>
+      <h2 class="sec">Writing</h2>
+      <p style="margin-top:.5rem;color:var(--muted);font-size:.95rem;max-width:30rem">
+        Nemo enim ipsam voluptatem quia voluptas sit aspernatur. Two of three
+        written; the section opens at three.</p>
+    </div>
+  </div>
+
+  <div class="close">
+    <div class="rail"><b>Contact</b></div>
+    <div>
+      <a class="mail" href="#">hello@minhnguyen.dev</a>
+      <p>Working on something related, or just want to say hi? Email is best.</p>
+    </div>
+  </div>
+
+</div>
+<span class="comp-tag">A — Ledger</span>
+</body>
+</html>

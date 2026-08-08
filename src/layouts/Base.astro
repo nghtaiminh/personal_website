@@ -1,18 +1,14 @@
 ---
-// Page shell for everything except /cv.
+// Page shell for everything except /cv, which uses CVLayout so its zero-JS rule
+// cannot be broken by forgetting a prop.
 //
 // `main` sets no width — each page picks its own via Section or Container.
-// Setting one here double-wraps every page.
-//
-// /cv uses CVLayout instead of a flag here, so its zero-JS rule cannot be
-// broken by forgetting a prop.
 import Head from '../components/Head.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
-import { isWritingPublic } from '../lib/content';
 import { localePath, toLang, useTranslations } from '../i18n/ui';
 
 interface Props {
@@ -33,9 +29,7 @@ const t = useTranslations(lang);
 // Used only by the console greeting.
 const repoUrl = site.socials.find((link) => link.label === 'GitHub')?.url ?? '';
 
-// Same gate as the nav. The feed builds either way, but is not advertised
-// while it would be empty.
-const feedHref = (await isWritingPublic()) ? localePath('/rss.xml', lang) : null;
+const feedHref = localePath('/rss.xml', lang);
 ---
 
 <html lang={lang}>
@@ -90,8 +84,8 @@ const feedHref = (await isWritingPublic()) ? localePath('/rss.xml', lang) : null
     </style>
 
     <script>
-      // Prefetch on hover. Hand-rolled because Astro's built-in prefetch adds
-      // its runtime to every page, including /cv.
+      // Hand-rolled because Astro's built-in prefetch adds its runtime to
+      // every page, including /cv.
       const prefetched = new Set<string>();
 
       function prefetch(url: string) {

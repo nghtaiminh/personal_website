@@ -1,13 +1,7 @@
 ---
-// Adds a copy button to a fenced code block. Highlighting and the <pre> styling
-// come from Shiki and Prose; the button is the only reason this exists.
-//
-// Usage in MDX:
-//   <CodeBlock>
-//   ```ts
-//   const x = 1;
-//   ```
-//   </CodeBlock>
+// Adds a copy button to a fenced code block. Highlighting and <pre> styling come
+// from Shiki and Prose; the button is the only reason this exists. Wrap a fence
+// in MDX: <CodeBlock>```ts … ```</CodeBlock>
 import { Icon } from 'astro-icon/components';
 ---
 
@@ -17,6 +11,9 @@ import { Icon } from 'astro-icon/components';
     <Icon name="lucide:check" class="size-4 icon-done" aria-hidden="true" />
   </button>
   <slot />
+  {/* The icon swap is invisible to a screen reader; this is the only
+      confirmation that the copy actually happened. */}
+  <span class="sr-only" role="status" aria-live="polite" data-copy-status />
 </div>
 
 <style>
@@ -80,13 +77,20 @@ import { Icon } from 'astro-icon/components';
       const code = block.querySelector('pre');
       if (!button || !code) continue;
 
+      const status = block.querySelector<HTMLElement>('[data-copy-status]');
+
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(code.innerText);
           button.dataset.copied = '';
-          setTimeout(() => delete button.dataset.copied, COPIED_FEEDBACK_MS);
+          if (status) status.textContent = 'Copied';
+          setTimeout(() => {
+            delete button.dataset.copied;
+            if (status) status.textContent = '';
+          }, COPIED_FEEDBACK_MS);
         } catch {
           // Clipboard unavailable over plain http; the text is still selectable.
+          if (status) status.textContent = 'Copy failed — select the code instead';
         }
       });
     }

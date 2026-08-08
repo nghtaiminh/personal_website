@@ -1,0 +1,97 @@
+---
+// Abstract artwork drawn from the site's own list geometry. See lib/art.ts.
+//
+// Inline SVG rather than an image file: the colours are tokens, so the field
+// follows the theme toggle, which a <picture> keyed on a media query cannot do.
+// It also costs no request and cannot shift the layout.
+import { ruledField } from '../lib/art';
+
+interface Props {
+  /** Anything stable — a slug or a cluster name. Same seed, same field. */
+  seed: string;
+  width: number;
+  height: number;
+  rows?: number;
+  weight?: number;
+  meta?: boolean;
+  /** Inset each side. 0 aligns the field to the content column's true edges. */
+  margin?: number;
+  class?: string;
+}
+
+const {
+  seed,
+  width,
+  height,
+  rows,
+  weight,
+  meta,
+  margin,
+  class: className,
+} = Astro.props;
+
+const field = ruledField(seed, { width, height, rows, weight, meta, margin });
+---
+
+<svg
+  class:list={['field', className]}
+  viewBox={`0 0 ${width} ${height}`}
+  width={width}
+  height={height}
+  role="presentation"
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="none"
+>
+  {
+    field.rules.map((rule) => (
+      <rect
+        class:list={['rule', `rule--${rule.tone}`]}
+        x={rule.x}
+        y={rule.y}
+        width={rule.w}
+        height={rule.h}
+        rx={rule.h / 2}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  /* No `display` here: each use site sets it, and a rule on this class would
+     tie with the use site's on specificity and win on source order. */
+  .field {
+    max-inline-size: 100%;
+  }
+
+  /* Texture, not content: the field sits well under the type it accompanies,
+     or it competes with the list it is an abstraction of. */
+  .rule--title {
+    fill: var(--text);
+    opacity: 0.2;
+  }
+
+  .rule--note {
+    fill: var(--text);
+    opacity: 0.11;
+  }
+
+  .rule--accent {
+    fill: var(--accent);
+    opacity: 0.85;
+  }
+
+  /* The accent is much darker than the page in light mode and much lighter than
+     it in dark, so it needs more presence at night to read as the same mark. */
+  :global([data-theme='dark']) .rule--accent {
+    opacity: 0.8;
+  }
+
+  :global([data-theme='dark']) .rule--title {
+    opacity: 0.24;
+  }
+
+  :global([data-theme='dark']) .rule--note {
+    opacity: 0.14;
+  }
+</style>

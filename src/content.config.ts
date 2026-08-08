@@ -1,7 +1,7 @@
-import { defineCollection } from 'astro:content';
-import { glob, file } from 'astro/loaders';
-import { z } from 'astro/zod';
-import { buildCvEntries, cvSchema } from './lib/cv';
+import { defineCollection } from "astro:content";
+import { glob, file } from "astro/loaders";
+import { z } from "astro/zod";
+import { buildCvEntries, cvSchema } from "./lib/cv";
 
 /*
   Collections and their schemas. An invalid field fails the build.
@@ -19,15 +19,21 @@ import { buildCvEntries, cvSchema } from './lib/cv';
   `translationOf`.
 */
 
-const STATUS = ['shipped', 'maintained', 'refactoring', 'wip', 'archived'] as const;
-const LANGS = ['en', 'vi'] as const;
+const STATUS = [
+  "shipped",
+  "maintained",
+  "refactoring",
+  "wip",
+  "archived",
+] as const;
+const LANGS = ["en", "vi"] as const;
 
 /* Ignores files starting with _, so folders can hold READMEs and drafts. */
 const mdxIn = (folder: string) =>
-  glob({ base: `./src/content/${folder}`, pattern: '**/[^_]*.{md,mdx}' });
+  glob({ base: `./src/content/${folder}`, pattern: "**/[^_]*.{md,mdx}" });
 
 const projects = defineCollection({
-  loader: mdxIn('projects'),
+  loader: mdxIn("projects"),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
@@ -41,7 +47,8 @@ const projects = defineCollection({
       })
       /* Without a link there is nothing backing the "I built this" claim. */
       .refine((links) => links.repo || links.store || links.live, {
-        message: 'A project needs at least one of links.repo, links.store, or links.live',
+        message:
+          "A project needs at least one of links.repo, links.store, or links.live",
       }),
     featured: z.boolean().default(false),
     order: z.number().int().default(999),
@@ -51,13 +58,13 @@ const projects = defineCollection({
 });
 
 const posts = defineCollection({
-  loader: mdxIn('posts'),
+  loader: mdxIn("posts"),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).nonempty(),
-    lang: z.enum(LANGS).default('en'),
+    lang: z.enum(LANGS).default("en"),
     /* Id of the post this translates. Drives the language switcher. */
     translationOf: z.string().optional(),
     draft: z.boolean().default(false),
@@ -67,7 +74,7 @@ const posts = defineCollection({
 });
 
 const series = defineCollection({
-  loader: mdxIn('series'),
+  loader: mdxIn("series"),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
@@ -78,7 +85,7 @@ const series = defineCollection({
     part: z.number().int().positive(),
     date: z.coerce.date(),
     tags: z.array(z.string()).nonempty(),
-    lang: z.enum(LANGS).default('en'),
+    lang: z.enum(LANGS).default("en"),
     translationOf: z.string().optional(),
     draft: z.boolean().default(false),
     cluster: z.string(),
@@ -86,7 +93,7 @@ const series = defineCollection({
 });
 
 const demos = defineCollection({
-  loader: mdxIn('demos'),
+  loader: mdxIn("demos"),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
@@ -101,7 +108,7 @@ const demos = defineCollection({
 
 /* One entry per language, both built from the same YAML. See lib/cv.ts. */
 const cv = defineCollection({
-  loader: file('src/data/cv.yaml', { parser: buildCvEntries }),
+  loader: file("src/data/cv.yaml", { parser: buildCvEntries }),
   schema: cvSchema,
 });
 

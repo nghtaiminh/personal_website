@@ -6,23 +6,29 @@
 // quiet edit.
 import { Icon } from 'astro-icon/components';
 
+const ICON_NAMES = {
+  note: 'lucide:info',
+  warning: 'lucide:triangle-alert',
+  stale: 'lucide:clock',
+} as const;
+
 type CalloutKind = 'note' | 'warning' | 'stale';
 
 interface Props {
   kind?: CalloutKind;
 }
 
-const { kind = 'note' } = Astro.props;
+const { kind: requested = 'note' } = Astro.props;
 
-const ICONS: Record<CalloutKind, string> = {
-  note: 'lucide:info',
-  warning: 'lucide:triangle-alert',
-  stale: 'lucide:clock',
-};
+/* MDX props are not typechecked, so a typo in a post would otherwise reach
+   astro-icon as `undefined` and fail the build for the whole site. */
+const kind: CalloutKind = requested in ICON_NAMES ? requested : 'note';
+
+
 ---
 
 <aside class:list={['callout', kind]}>
-  <Icon name={ICONS[kind]} class="mt-[0.15em] size-[1.1em] shrink-0" aria-hidden="true" />
+  <Icon name={ICON_NAMES[kind]} class="mt-[0.15em] size-[1.1em] shrink-0" aria-hidden="true" />
   <div class="callout-body">
     <slot />
   </div>

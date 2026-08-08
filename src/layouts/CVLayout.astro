@@ -1,12 +1,8 @@
 ---
-// Shell for /cv. A sibling of Base, not a variant of it.
+// Shell for /cv. A sibling of Base, not a variant of it: zero JavaScript is
+// guaranteed by what is missing — no ClientRouter, no theme toggle, no islands.
 //
-// Zero JavaScript is guaranteed by what is missing: no ClientRouter, no theme
-// toggle, no islands. The only script is the inline theme resolver in Head,
-// which is not a request.
-//
-// No PDF is stored in the repo. This page plus the print rules below is the
-// file people ask for.
+// No PDF in the repo; this page plus the print rules below is the file.
 import Head from '../components/Head.astro';
 import LangSwitch from '../components/LangSwitch.astro';
 import IconLink from '../components/IconLink.astro';
@@ -36,7 +32,7 @@ const t = useTranslations(lang);
   <body class="min-h-dvh bg-surface text-ink antialiased">
     {/* Screen only: a way back, and a hint about printing. */}
     <div
-      class="no-print mx-auto flex max-w-content items-center justify-between gap-md px-sm pt-sm"
+      class="no-print mx-auto flex max-w-page items-center justify-between gap-md px-sm pt-sm"
     >
       <IconLink href={localePath('/', lang)} icon="lucide:arrow-left" class="text-sm text-muted">
         {site.name}
@@ -44,19 +40,18 @@ const t = useTranslations(lang);
       <p class="text-sm text-subtle">{t('cv.print')}</p>
     </div>
 
-    <main class="mx-auto max-w-content px-sm py-lg">
+    <main class="mx-auto max-w-page px-sm py-lg">
       <slot />
     </main>
 
-    <div class="no-print mx-auto max-w-content px-sm pb-xl">
+    <div class="no-print mx-auto max-w-page px-sm pb-xl">
       <LangSwitch href={translationHref} />
     </div>
   </body>
 </html>
 
 <style is:global>
-  /* Layout only. Colours come from the print block in tokens.css.
-     One column of real text is also what CV parsers read best. */
+  /* Layout only — colours come from the print block in tokens.css. */
   @media print {
     @page {
       margin: 16mm 14mm;

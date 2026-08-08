@@ -1,9 +1,11 @@
 ---
 // Renders article body content for every collection.
 //
-// The Typography plugin ships its own colour palette. Leaving any of it in
-// place would put fixed colours on the page and break dark mode, so each
-// --tw-prose-* variable is pointed at a token instead.
+// Size and leading come from --size-read / --leading-read, which :lang(vi) in
+// global.css swaps for looser Vietnamese values — stacked tone marks need room.
+//
+// Every --tw-prose-* variable is pointed at a token: the Typography plugin's
+// own palette is fixed colours, which would break dark mode.
 ---
 
 <div class="prose-tokens prose max-w-none">
@@ -29,17 +31,20 @@
     --tw-prose-th-borders: var(--border-strong);
     --tw-prose-td-borders: var(--border);
 
-    /* The plugin's inverted palette is unused: there is one palette and the
-       tokens under it change. Pointed at the same values so `prose-invert`
-       cannot reintroduce fixed colours by accident. */
+    /* Same values, so `prose-invert` cannot reintroduce fixed colours. */
     --tw-prose-invert-body: var(--text);
     --tw-prose-invert-headings: var(--text);
     --tw-prose-invert-links: var(--text);
     --tw-prose-invert-pre-bg: var(--code-bg);
 
-    font-size: var(--size-base);
-    line-height: var(--leading-relaxed);
-    max-width: var(--measure);
+    font-size: var(--size-read);
+    line-height: var(--leading-read);
+    /* No cap: Container owns the one content width, so a post is the same
+       width as the index by construction. To shorten the line, change
+       --size-read rather than reintroducing a max-width here. */
+    max-width: 100%;
+    /* Old-style figures for the serif reading column. */
+    font-variant-numeric: oldstyle-nums;
   }
 
   .prose-tokens :global(h2),
@@ -67,23 +72,43 @@
     margin-block: var(--space-sm);
   }
 
+  /* More space above a heading than below, so it attaches to what follows. */
+  .prose-tokens :global(:is(h2, h3, h4) + *) {
+    margin-block-start: 0;
+  }
+
+  /* Aligns lists to the text column instead of the plugin's indent. */
+  .prose-tokens :global(:is(ul, ol)) {
+    padding-inline-start: 1.15em;
+  }
+
+  .prose-tokens :global(li + li) {
+    margin-block-start: var(--space-3xs);
+  }
+
   .prose-tokens :global(em) {
     font-style: italic;
   }
 
-  /* Links carry an amber underline rather than amber text, which would not
-     meet contrast at body size. */
+  /* A real underline, so it uses the font's offset and skips descenders. */
   .prose-tokens :global(a) {
-    text-decoration: none;
-    box-shadow: inset 0 -1px 0 0 var(--accent);
-    transition: box-shadow var(--duration-fast) var(--ease-out);
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   .prose-tokens :global(a:hover) {
-    box-shadow: inset 0 calc(-1 * var(--border-marker)) 0 0 var(--accent);
+    color: var(--accent);
+    text-decoration-thickness: var(--border-thick);
   }
 
   .prose-tokens :global(:not(pre) > code) {
+    /* Inline only: a long identifier cannot break and pushes a phone viewport
+       sideways. Inside <pre> the block scrolls instead. */
+    overflow-wrap: anywhere;
     background-color: var(--code-bg);
     border: var(--border-hairline) solid var(--code-border);
     border-radius: var(--radius-sm);
@@ -116,8 +141,86 @@
   }
 
   .prose-tokens :global(blockquote) {
-    border-inline-start-width: var(--border-thick);
+    border-inline-start: var(--border-hairline) solid var(--border-strong);
     font-style: italic;
     padding-inline-start: var(--space-sm);
+    color: var(--text-muted);
+  }
+
+  /* Code keeps lining figures and does not inherit the Vietnamese leading. */
+  .prose-tokens :global(:is(pre, code)) {
+    font-variant-numeric: normal;
+    line-height: var(--leading-normal);
+  }
+
+  /* Heading anchors, hidden until the heading is hovered or focused. */
+  .prose-tokens :global(.heading-anchor) {
+    display: inline-block;
+    min-inline-size: var(--tap-min);
+    min-block-size: var(--tap-min);
+    text-align: center;
+    margin-inline-start: 0.2em;
+    font-family: var(--font-ui);
+    font-size: 0.7em;
+    font-weight: var(--weight-normal);
+    color: var(--text-subtle);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .prose-tokens :global(:is(h2, h3):hover .heading-anchor),
+  .prose-tokens :global(.heading-anchor:focus-visible) {
+    opacity: 1;
+    color: var(--accent);
+  }
+
+  /* Footnotes render natively; these only style them. */
+  .prose-tokens :global(sup a) {
+    text-decoration: none;
+    font-size: 0.8em;
+    padding-inline: 0.15em;
+  }
+
+  .prose-tokens :global(section[data-footnotes]) {
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-md);
+    border-block-start: var(--border-hairline) solid var(--border);
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+  }
+
+  .prose-tokens :global(section[data-footnotes] h2) {
+    font-size: var(--size-2xs);
+    font-family: var(--font-ui);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    margin-block-start: 0;
   }
 </style>
+
+<script>
+  /*
+    Adds a linkable anchor to every heading with an id. Done here rather than
+    with a plugin because Astro 7 replaced remark, so `rehype-autolink-headings`
+    does not apply.
+  */
+  function addHeadingAnchors() {
+    for (const heading of document.querySelectorAll<HTMLElement>(
+      '.prose-tokens :is(h2, h3)[id]'
+    )) {
+      if (heading.querySelector('.heading-anchor')) continue;
+
+      const anchor = document.createElement('a');
+      anchor.className = 'heading-anchor';
+      anchor.href = `#${heading.id}`;
+      anchor.textContent = '#';
+      anchor.setAttribute('aria-label', `Link to ${heading.textContent?.trim() ?? 'section'}`);
+      heading.append(anchor);
+    }
+  }
+
+  addHeadingAnchors();
+  document.addEventListener('astro:page-load', addHeadingAnchors);
+</script>

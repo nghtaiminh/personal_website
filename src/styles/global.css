@@ -11,24 +11,22 @@
 @plugin '@tailwindcss/typography';
 
 /*
-  Maps Tailwind utilities onto the tokens, so `bg-surface` and `text-muted`
-  resolve to the same variables the theme swaps.
+  Maps Tailwind utilities onto the tokens.
 
-  `inline` is required, not cosmetic: without it Tailwind emits
-  var(--color-surface), which is frozen at :root and ignores [data-theme].
-
-  Colours are exposed as `ink` and `line` so utilities read `text-ink` and
-  `border-line` rather than `text-text` and `border-border`.
+  `inline` is required: without it Tailwind emits var(--color-surface), which is
+  frozen at :root and ignores [data-theme]. Colours are exposed as `ink` and
+  `line`, so utilities read `text-ink` rather than `text-text`.
 */
 @theme inline {
   /* Breakpoints. These duplicate --bp-* in tokens.css because media queries
      cannot read custom properties. Change both together. */
-  --breakpoint-sm: 40rem;
+  --breakpoint-sm: 34rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
 
   --font-body: var(--font-body);
+  --font-ui: var(--font-ui);
   --font-mono: var(--font-mono);
 
   --text-2xs: var(--size-2xs);
@@ -40,6 +38,7 @@
   --text-2xl: var(--size-2xl);
   --text-3xl: var(--size-3xl);
   --text-4xl: var(--size-4xl);
+  --text-read: var(--size-read);
 
   --font-weight-normal: var(--weight-normal);
   --font-weight-strong: var(--weight-strong);
@@ -48,7 +47,7 @@
   --leading-tight: var(--leading-tight);
   --leading-snug: var(--leading-snug);
   --leading-normal: var(--leading-normal);
-  --leading-relaxed: var(--leading-relaxed);
+  --leading-read: var(--leading-read);
 
   --tracking-tighter: var(--tracking-tighter);
   --tracking-tight: var(--tracking-tight);
@@ -76,7 +75,10 @@
   --spacing-icon-md: var(--icon-md);
   --spacing-icon-lg: var(--icon-lg);
 
-  --container-prose: var(--width-prose);
+  /* NOT `--container-prose`: Tailwind ships a built-in `max-w-prose` utility
+     fixed at 65ch, and it wins over a theme key of the same name. Naming it
+     `post` is what makes the token actually apply. */
+  --container-post: var(--width-prose);
   --container-page: var(--width-page);
   --container-wide: var(--width-wide);
 
@@ -97,10 +99,8 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-text: var(--accent-text);
   --color-on-board: var(--text-on-board);
-  --color-rouge: var(--rouge);
-  --color-marigold: var(--marigold);
-  --color-sage: var(--sage);
-  --color-coral: var(--coral);
+  --color-error: var(--error);
+  --color-error-subtle: var(--error-subtle);
   --color-code: var(--code-bg);
   --color-code-line: var(--code-border);
 
@@ -139,19 +139,42 @@
     color: var(--text);
     font-size: var(--size-base);
     font-weight: var(--weight-normal);
-    /* Vietnamese stacked marks sit high, so body text never goes tighter than
-       this or they touch the line above. */
     line-height: var(--leading-normal);
+  }
+
+  /*
+    Vietnamese type tokens. Stacked tone marks (ế ữ ộ ằ ễ) occupy space above
+    the ascender and below the baseline, so at English leading they collide
+    with the line above. Keys off `lang`, which Astro sets per route.
+  */
+  :lang(vi) {
+    --size-read: var(--size-read-vi);
+    --leading-read: var(--leading-read-vi);
+  }
+
+  /* Interface strings are set in the sans, everywhere. */
+  .label,
+  nav,
+  time,
+  [data-ui] {
+    font-family: var(--font-ui);
   }
 
   h1,
   h2,
   h3,
   h4 {
+    font-family: var(--font-body);
     font-weight: var(--weight-strong);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-tight);
     text-wrap: balance;
+  }
+
+  /* Vietnamese headings need the extra room even more than body copy does,
+     because tight leading plus a stacked mark is where lines actually touch. */
+  :lang(vi) :is(h1, h2, h3, h4) {
+    line-height: var(--leading-snug);
   }
 
   code,
@@ -183,15 +206,12 @@
   }
 
   :where([disabled]) {
-    opacity: var(--opacity-disabled);
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
-  /*
-    The two icon sets draw differently: Lucide is stroke-based, Simple Icons
-    are solid shapes. Styling both the same way turns every brand mark into an
-    empty outline. astro-icon stamps data-icon, which is the hook.
-  */
+  /* Lucide is stroke-based, Simple Icons are solid: styling both alike turns
+     every brand mark into an empty outline. astro-icon stamps data-icon. */
   :where(svg[data-icon^='lucide:']) {
     fill: none;
     stroke: currentColor;
@@ -204,11 +224,9 @@
 }
 
 /*
-  One switch for all motion. Everything animated is built on the --duration-*
-  tokens or on view transitions, so this covers the whole site.
-
-  CSS cannot pause a playing <video>, so VideoLoop.astro handles that half and
-  reads the same media query.
+  One switch for all motion: everything animated uses the --duration-* tokens or
+  view transitions. CSS cannot pause a playing <video>, so VideoLoop.astro reads
+  the same media query for that half.
 */
 @media (prefers-reduced-motion: reduce) {
   html {

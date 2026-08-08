@@ -1,30 +1,65 @@
 ---
-// Frame for one piece of long-form content: a project, post, series part, or
-// demo write-up. All of them render through the same Prose component.
+// One piece of long-form content: a post, series part, project or demo.
 //
-// What changes between them is the header, not the renderer: a project shows
-// its status because it is kept current, a post shows its date because it is a
-// snapshot.
+// One column, no breakouts — figures, diagrams and code sit flush to the text
+// edge, and media that needs inspecting expands on demand.
 import Base from './Base.astro';
 import Container from '../components/layout/Container.astro';
 import Prose from '../components/Prose.astro';
-import StatusBadge from '../components/StatusBadge.astro';
-import { toLang } from '../i18n/ui';
+import { Icon } from 'astro-icon/components';
+import { localePath, otherLang, toLang, useTranslations } from '../i18n/ui';
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
 interface Props {
   title: string;
   description: string;
-  /** Dated content only. Projects deliberately show none. */
   date?: Date;
-  /** Tags, stack, or anything else that belongs in the mono line. */
+  /** Minutes to read, computed at build from the raw body. */
+  minutes?: number;
+  /** Cross-cutting tags, linked to their generated pages. */
+  tags?: string[];
+  /** Extra header metadata, e.g. a project's stack. */
   meta?: string;
-  /** Live status, for pages that have one. */
   status?: { label: string; tone: 'ok' | 'active' | 'blocked' | 'idle' };
   translationHref?: string | null;
+  translatable?: boolean;
+  /** From Astro's render(). Only h2 and h3 are listed. */
+  headings?: Heading[];
+  /** Best-match posts for the foot. Empty is fine — the block disappears. */
+  related?: { href: string; title: string; note: string }[];
+  /** Where the feed line points. Omitted on surfaces that have no feed. */
+  feedHref?: string;
+  backHref?: string;
+  backLabel?: string;
+  transitionName?: string;
 }
 
-const { title, description, date, meta, status, translationHref = null } = Astro.props;
+const {
+  title,
+  description,
+  date,
+  minutes,
+  tags = [],
+  meta,
+  status,
+  translationHref = null,
+  translatable = false,
+  headings = [],
+  related = [],
+  feedHref,
+  backHref,
+  backLabel,
+  transitionName,
+} = Astro.props;
+
 const lang = toLang(Astro.currentLocale);
+const target = otherLang(lang);
+const t = useTranslations(lang);
 
 const dateLabel = date
   ? new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', {
@@ -33,43 +68,398 @@ const dateLabel = date
       day: 'numeric',
     }).format(date)
   : null;
+
+/* Only h2 and h3 — deeper levels make the contents a copy of the article. */
+const contents = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+const metaParts = [
+  status?.label,
+  minutes ? t('writing.minutes', { n: minutes }) : null,
+  meta,
+].filter(Boolean) as string[];
 ---
 
 <Base title={title} description={description} translationHref={translationHref}>
-  <Container width="prose" as="article">
+  <Container width="prose" as="article" class="post">
+    {
+      backHref && (
+        <p class="back" data-ui>
+          <a href={backHref} class="icon-link" data-astro-prefetch>
+            <Icon name="lucide:arrow-left" aria-hidden="true" />
+            {backLabel ?? t('writing.backToIndex')}
+          </a>
+        </p>
+      )
+    }
+
     <header class="head">
+      <h1 class="title" transition:name={transitionName}>{title}</h1>
+      {description && <p class="intro">{description}</p>}
+
+      <p class="meta" data-ui>
+        {dateLabel && date && <time datetime={date.toISOString()}>{dateLabel}</time>}
+        {
+          metaParts.map((part) => (
+            <Fragment>
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{part}</span>
+            </Fragment>
+          ))
+        }
+      </p>
+
       {
-        (dateLabel || status) && (
-          <div class="mb-xs flex flex-wrap items-center gap-xs">
-            {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
-            {dateLabel && date && (
-              <time datetime={date.toISOString()} class="label">
-                {dateLabel}
-              </time>
+        translatable && (
+          <p class="lang" data-ui>
+            {translationHref ? (
+              <a
+                href={translationHref}
+                hreflang={target}
+                lang={target}
+                rel="alternate"
+                class="icon-link"
+              >
+                <Icon name="lucide:languages" aria-hidden="true" />
+                {t('lang.switch')}
+              </a>
+            ) : (
+              <span class="lang-none">
+                <Icon name="lucide:languages" aria-hidden="true" />
+                {t('lang.none')}
+              </span>
             )}
-          </div>
+          </p>
         )
       }
-
-      <h1 class="text-3xl text-ink">{title}</h1>
-      <p class="intro mt-sm">{description}</p>
-
-      {meta && <p class="label mt-sm">{meta}</p>}
     </header>
+
+    {
+      contents.length > 2 && (
+        <nav class="toc" aria-labelledby="toc-heading" data-contents>
+          <h2 id="toc-heading" class="label">
+            {t('writing.contents')}
+          </h2>
+          <ol role="list">
+            {contents.map((heading) => (
+              <li class:list={[heading.depth === 3 && 'sub']}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
 
     <Prose>
       <slot />
     </Prose>
 
-    {/* Series navigation and anything else that belongs after the body. */}
+    {
+      tags.length > 0 && (
+        <footer class="filed" data-ui aria-label={t('writing.tags')}>
+          <ul role="list">
+            {tags.map((tag) => (
+              <li>
+                <a href={localePath(`/writing/tag/${tag}`, lang)}>{tag}</a>
+              </li>
+            ))}
+          </ul>
+        </footer>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <div class="group-head">
+            <h2 class="label">{t('writing.related')}</h2>
+          </div>
+          {related.map((item) => (
+            <a href={item.href} class="row row--plain" data-astro-prefetch>
+              <span>
+                <span class="row-title">{item.title}</span>
+                <span class="row-note">{item.note}</span>
+              </span>
+            </a>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      feedHref && (
+        <p class="feed" data-ui>
+          <a href={feedHref} class="icon-link">
+            <Icon name="lucide:rss" aria-hidden="true" />
+            {t('writing.feed')}
+          </a>
+        </p>
+      )
+    }
+
     <slot name="after" />
   </Container>
 </Base>
 
 <style>
+  .back {
+    margin-block-end: var(--space-md);
+    font-size: var(--size-2xs);
+  }
+
   .head {
     margin-block-end: var(--space-lg);
     padding-block-end: var(--space-md);
     border-block-end: var(--border-hairline) solid var(--border);
   }
+
+  .title {
+    font-size: var(--size-3xl);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  /* Uncapped: the shared .intro measure is narrower than the body below it,
+     which reads as ragged directly above a paragraph. */
+  .intro {
+    max-width: none;
+    margin-block-start: var(--space-sm);
+    /* Scales with the body so it keeps its measure as the reading size grows. */
+    font-size: calc(var(--size-read) * 0.92);
+    line-height: var(--leading-snug);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-sm);
+    font-size: var(--size-2xs);
+    color: var(--text-subtle);
+  }
+
+  .sep {
+    color: var(--border-control);
+  }
+
+  .lang {
+    margin-block-start: var(--space-xs);
+    font-size: var(--size-2xs);
+  }
+
+  .lang-none {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--text-subtle);
+  }
+
+  .lang-none :global(svg) {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    flex: none;
+  }
+
+  /* Contents. Inline at the top on narrow screens; the wide-screen rule that
+     moves it into the left rail lives in components.css. */
+  .toc {
+    margin-block-end: var(--space-lg);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--border-hairline) solid var(--border);
+  }
+
+  /* Marked by the observer as you pass each section. */
+  .toc a[aria-current='true'] {
+    color: var(--accent);
+  }
+
+  .toc ol {
+    margin-block-start: var(--space-2xs);
+    list-style: none;
+  }
+
+  .toc li {
+    font-family: var(--font-ui);
+    line-height: var(--leading-snug);
+  }
+
+  /* Block, so the row is the target — the text alone is under 24px. */
+  .toc a {
+    display: block;
+    padding-block: 0.32rem;
+    min-block-size: var(--tap-min);
+    text-decoration: none;
+  }
+
+  /* Two levels, told apart by size, weight and colour rather than indentation
+     alone — these titles wrap to two lines in a 208px rail. */
+  .toc > ol > li:not(.sub) > a {
+    font-size: var(--size-sm);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .toc li.sub > a {
+    font-size: var(--size-2xs);
+    font-weight: 400;
+    color: var(--text-subtle);
+  }
+
+  /* Groups a run of subsections under its section. */
+  .toc li.sub {
+    padding-inline-start: var(--space-xs);
+    border-inline-start: var(--border-hairline) solid var(--border);
+    margin-inline-start: var(--space-3xs);
+  }
+
+  /* Air before each new section, but not above the first. */
+  .toc li.sub + li:not(.sub) {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* Current section, at the smaller subsection size. */
+  .toc li.sub > a[aria-current='true'] {
+    color: var(--accent);
+  }
+
+  /* The section a current subheading belongs to. Quieter than the current
+     heading itself — it says where you are, not what you are reading. */
+  .toc a[data-in-section] {
+    color: var(--text);
+    box-shadow: inset var(--border-marker) 0 0 0 var(--accent);
+    padding-inline-start: var(--space-2xs);
+    margin-inline-start: calc(-1 * var(--space-2xs));
+  }
+
+  .related {
+    margin-block-start: var(--space-xl);
+  }
+
+  .feed {
+    margin-block-start: var(--space-lg);
+    font-size: var(--size-2xs);
+  }
+
+  /* Tags at the foot, not the head. */
+  .filed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-sm);
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-md);
+    border-block-start: var(--border-hairline) solid var(--border);
+  }
+
+  .filed ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-sm);
+    list-style: none;
+  }
+
+  .filed a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-min);
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: 0.18em;
+  }
+
+  .filed a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
 </style>
+
+<script>
+  /*
+    Marks the current section in the contents, standing in for a progress bar.
+
+    Position-based rather than IntersectionObserver: "which heading did I last
+    pass" is a question about scroll position, and expressing it as intersection
+    got both ends wrong. A heading only fired on the way in, so the sections at
+    the foot of a page — which never scroll far enough to cross the trigger line
+    — could never become current, and a section's own h2 was replaced by its
+    first h3 the moment one appeared.
+
+    A current h3 also marks the h2 it sits under, so the section you are in is
+    always shown, not just the nearest subheading.
+  */
+  const TRIGGER = 140;
+
+  function trackCurrentSection() {
+    const contents = document.querySelector('[data-contents]');
+    if (!contents) return;
+
+    const items = [...contents.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+      .map((link) => ({
+        link,
+        sub: link.closest('li')?.classList.contains('sub') ?? false,
+        heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+      }))
+      .filter((item): item is { link: HTMLAnchorElement; sub: boolean; heading: HTMLElement } =>
+        item.heading !== null
+      );
+    if (items.length === 0) return;
+
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+
+      /* The last heading whose top has passed the trigger line. Before the
+         first one, nothing is current — you are still in the standfirst. */
+      let index = -1;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].heading.getBoundingClientRect().top <= TRIGGER) index = i;
+      }
+
+      /* The foot of the page cannot scroll far enough to bring the last
+         headings past the line, so at the bottom the last one is current. */
+      const atBottom = innerHeight + scrollY >= document.body.scrollHeight - 2;
+      if (atBottom) index = items.length - 1;
+
+      let section = -1;
+      if (index >= 0 && items[index].sub) {
+        for (let i = index; i >= 0; i -= 1) {
+          if (!items[i].sub) {
+            section = i;
+            break;
+          }
+        }
+      }
+
+      items.forEach((item, i) => {
+        if (i === index) item.link.setAttribute('aria-current', 'true');
+        else item.link.removeAttribute('aria-current');
+
+        if (i === section) item.link.setAttribute('data-in-section', '');
+        else item.link.removeAttribute('data-in-section');
+      });
+    }
+
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    }
+
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule, { passive: true });
+    update();
+  }
+
+  trackCurrentSection();
+  document.addEventListener('astro:page-load', trackCurrentSection);
+</script>

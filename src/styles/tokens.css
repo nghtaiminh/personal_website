@@ -1,56 +1,71 @@
 /*
-  ============================================================================
-  NEUTRAL BASE — no visual system committed
-  ============================================================================
+  DESIGN SYSTEM — "Index"
 
-  The previous visual worlds were removed. This file exists so the site keeps
-  building and stays readable while a direction is chosen; it is deliberately
-  undesigned. Greys, one plain link colour, a linear scale.
+  Every design decision is a variable here. Components use tokens; they never
+  write a raw colour, size or z-index. Themes change values, never names, so
+  dark and print are short blocks at the end rather than second stylesheets.
 
-  Token NAMES are unchanged from before, so every component and utility still
-  resolves. Only the values are neutral. When a direction is chosen, this file
-  is where it lands — the names are the seam.
+  Vietnamese has its own type tokens, not one compromise value: stacked tone
+  marks sit above the ascender and below the baseline, so it needs more leading
+  and slightly more size. :lang(vi) in global.css applies them.
 
-  Archived for reference:
-    .impeccable/removed/cut-world/      the layered-papercut world
-    .impeccable/removed/DESIGN.instrument.md   the graphite/amber world's spec
-  ============================================================================
+  Sections:
+    1. Type          6. Sizing (controls, icons)
+    2. Spacing       7. Borders
+    3. Layout        8. Elevation
+    4. Breakpoints   9. Motion
+    5. Colour       10. State
 */
 
 :root {
   /* -- 1. Type ------------------------------------------------------------ */
 
-  /* Be Vietnam Pro is kept, and it is not a style choice: PRODUCT.md makes
-     correct Vietnamese diacritics a hard requirement and this face is drawn
-     for them. Everything else here is a system default on purpose. */
-  --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-body);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Reading. Everything a visitor came here to read is set in this. */
+  --font-body: 'Literata', Georgia, 'Times New Roman', serif;
+  /* Interface. Nav, labels, dates, metadata, the right-hand column. */
+  --font-ui: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  /* Code, and only code. A system stack, so no webfont ships for it. */
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Menlo, monospace;
 
+  /* A quiet scale — hierarchy comes from alignment, not size. */
   --size-2xs: 0.75rem;
   --size-xs: 0.8125rem;
   --size-sm: 0.875rem;
   --size-base: 1rem;
-  --size-lg: 1.125rem;
+  --size-md: 1.0625rem;
+  --size-lg: 1.1875rem;
   --size-xl: 1.375rem;
-  --size-2xl: 1.75rem;
-  --size-3xl: 2.25rem;
-  --size-4xl: 3rem;
+  --size-2xl: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem);
+  --size-3xl: clamp(1.75rem, 1.55rem + 1vw, 2.25rem);
+  --size-4xl: clamp(2rem, 1.7rem + 1.5vw, 2.75rem);
+
+  /*
+    Reading size and column width scale together, so the line holds roughly the
+    same character count as the viewport grows. Growing the column alone just
+    makes lines harder to track back from.
+
+    18px / 44rem on a laptop, rising to 21px / 52rem on a wide display.
+  */
+  --size-read: clamp(1.125rem, 1rem + 0.21vw, 1.3125rem);
+  --size-read-vi: clamp(1.15625rem, 1.03rem + 0.22vw, 1.34375rem);
 
   --weight-normal: 400;
+  --weight-medium: 500;
   --weight-strong: 600;
 
   --leading-none: 1;
-  --leading-tight: 1.2;
-  --leading-snug: 1.35;
+  --leading-tight: 1.22;
+  --leading-snug: 1.4;
   --leading-normal: 1.6;
-  --leading-relaxed: 1.75;
+  /* Long-form. The vi value is the point — see the note at the top. */
+  --leading-read: 1.68;
+  --leading-read-vi: 1.9;
 
-  --tracking-tighter: 0em;
-  --tracking-tight: 0em;
+  --tracking-tighter: -0.022em;
+  --tracking-tight: -0.012em;
   --tracking-normal: 0em;
   --tracking-wide: 0.02em;
-  --tracking-label: 0.06em;
+  --tracking-label: 0.055em;
 
   /* -- 2. Spacing --------------------------------------------------------- */
 
@@ -59,76 +74,142 @@
   --space-xs: 0.75rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;
-  --space-lg: 2rem;
-  --space-xl: 3rem;
-  --space-2xl: 4rem;
-  --space-3xl: 6rem;
+  --space-lg: 2.25rem;
+  --space-xl: 3.25rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: 7rem;
+
+  /* Vertical padding inside a row. The row is this site's unit of rhythm. */
+  --row-pad: 1.05rem;
 
   /* -- 3. Layout ---------------------------------------------------------- */
 
-  --measure: 68ch;
+  /*
+    ONE content width for the whole site. A post and the index share it, so
+    moving between them never looks like the page changed size.
+
+    The container is the ONLY thing that sets content width. Prose does not
+    cap itself with --measure, so a post and the index are the same width by
+    construction rather than because two numbers happen to agree.
+
+    --measure survives for the few places that genuinely want a short line
+    (a standfirst, a row note); it no longer governs post bodies.
+  */
+  --measure: 84ch;
   --measure-narrow: 54ch;
 
-  --width-prose: 44rem;
-  --width-page: 68rem;
-  --width-wide: 80rem;
+  /* Grows with --size-read above. Same value for both surfaces so moving
+     between the index and a post never changes the page's edges. */
+  /*
+    The reading column. Includes the side gutters, so the text lands ~4rem
+    narrower than the number here.
+  */
+  --width-prose: clamp(44rem, 30rem + 16vw, 52rem);
+  --width-page: var(--width-prose);
 
-  --gutter: clamp(1rem, 0.7rem + 1.5vw, 2rem);
-  --section-gap: clamp(2rem, 1.5rem + 2vw, 4rem);
-  --header-gap: clamp(1.5rem, 1.2rem + 1vw, 2.5rem);
+  /* The contents rail, and the full frame a post occupies once the rail sits
+     beside it. The frame is symmetric — rail, text, and an equal empty column
+     on the right — so the text stays dead centre instead of being pushed
+     right by the rail. */
+  --width-rail: 13rem;
+  --width-frame: 82rem;
+  --width-wide: 72rem; /* rare, full bleed */
+
+  /* Nothing breaks out. Every figure, diagram and code block sits flush to
+     the text edge, so the column has two true edges all the way down. Media
+     that needs inspecting expands on demand instead of being permanently
+     wider than the words around it. */
+
+  --gutter: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);
+  --section-gap: clamp(2rem, 1.6rem + 1.8vw, 3.25rem);
+  --header-gap: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
   --grid-gap: var(--space-md);
 
   /* -- 4. Breakpoints ----------------------------------------------------- */
 
-  --bp-sm: 40rem;
+  /* Media queries cannot read variables, so these numbers also appear in
+     global.css as Tailwind breakpoints. Change both together. */
+  --bp-sm: 34rem; /* the row stops being two columns below this */
   --bp-md: 48rem;
   --bp-lg: 64rem;
   --bp-xl: 80rem;
 
   /* -- 5. Colour ---------------------------------------------------------- */
 
-  --board: hsl(0 0% 96%);
-  --surface: hsl(0 0% 100%);
+  /* Paper and ink. Barely warm so Literata does not look cold on it, and
+     nowhere near cream. */
+  --surface: hsl(60 14% 99%);
   --surface-raised: hsl(0 0% 100%);
-  --surface-sunken: hsl(0 0% 96%);
-  --surface-inset: hsl(0 0% 93%);
+  --surface-sunken: hsl(48 12% 96%);
+  --surface-inset: hsl(45 10% 93%);
+  --board: var(--surface-sunken);
 
-  --text: hsl(0 0% 13%);
-  --text-muted: hsl(0 0% 35%);
-  --text-subtle: hsl(0 0% 43%);
-  --text-inverse: hsl(0 0% 100%);
-  --text-on-board: hsl(0 0% 20%);
+  --text: hsl(225 8% 11%);
+  --text-muted: hsl(222 6% 37%);
+  --text-subtle: hsl(220 5% 45%);
+  --text-inverse: hsl(60 14% 99%);
+  --text-on-board: var(--text);
 
-  --border: hsl(0 0% 87%);
-  --border-strong: hsl(0 0% 72%);
-  --border-control: hsl(0 0% 55%);
+  --border: hsl(45 8% 89%);
+  --border-strong: hsl(225 8% 11%); /* the rule under a group heading */
+  --border-control: hsl(220 6% 55%);
 
-  /* One plain link blue. Not an accent system — a placeholder. */
-  --accent: hsl(214 84% 40%);
-  --accent-hover: hsl(214 84% 32%);
-  --accent-subtle: hsl(214 60% 95%);
-  --accent-contrast: hsl(0 0% 100%);
-  --accent-text: hsl(214 84% 34%);
+  /* The single accent: row hover, focus, link marks, current nav item. Never
+     a background field. Green reads as ink rather than as interface, and it
+     does not collide with the one reserved error colour below. */
+  --accent: hsl(162 48% 20%);
+  --accent-hover: hsl(162 46% 15%);
+  --accent-subtle: hsl(162 30% 94%);
+  --accent-contrast: hsl(60 14% 99%);
+  --accent-text: var(--accent);
 
-  --rouge: var(--accent);
-  --marigold: var(--accent);
-  --sage: var(--accent);
-  --coral: var(--accent);
+  /* Reserved for genuine failure only: a 404, a broken form. Not a status
+     palette. In this design a state is a WORD in the right-hand column. */
+  --error: hsl(6 70% 38%);
+  --error-subtle: hsl(6 60% 96%);
 
-  --status-ok: hsl(150 60% 24%);
-  --status-ok-bg: hsl(150 40% 94%);
-  --status-active: hsl(35 90% 26%);
-  --status-active-bg: hsl(40 85% 93%);
-  --status-blocked: hsl(0 65% 40%);
-  --status-blocked-bg: hsl(0 70% 95%);
-  --status-idle: hsl(0 0% 38%);
-  --status-idle-bg: hsl(0 0% 94%);
+  /* Status names stay because components reference them, but they resolve to
+     text colours now. Nothing is tinted, nothing is a pill. */
+  --status-ok: var(--text-subtle);
+  --status-ok-bg: transparent;
+  --status-active: var(--text-subtle);
+  --status-active-bg: transparent;
+  --status-blocked: var(--error);
+  --status-blocked-bg: transparent;
+  --status-idle: var(--text-subtle);
+  --status-idle-bg: transparent;
 
-  --selection-bg: hsl(214 80% 88%);
-  --selection-text: hsl(0 0% 13%);
+  /*
+    Illustrative colours. These are the one exception to "the accent does all
+    the work": they are not interface colours, they are a picture of a sun and
+    a night sky inside the theme toggle. They are never used anywhere else,
+    which is what keeps them from becoming a second accent.
+  */
+  /* The sun is a stroke icon and the only signal of the current theme in
+     daylight, so it is set by contrast: 40% is the lightest gold that clears
+     3:1 on paper. Brighter reads better as "sun" and worse as "visible". */
+  --sun: hsl(38 92% 40%);
+  --moon: hsl(45 32% 90%);
+  /* Deliberately lighter and far bluer than the dark page, so the window
+     reads as a pane of sky rather than a hole in the page. */
+  --night: hsl(226 50% 22%);
+  --star: hsl(48 40% 94%);
+  --star-dim: hsl(48 30% 74%);
 
-  --code-bg: hsl(0 0% 96%);
-  --code-border: hsl(0 0% 89%);
+  /* A faint grain, used under controls and the masthead so a surface reads as
+     a surface rather than as flat fill. Generated, not an image request:
+     feTurbulence in a data URI costs nothing and scales. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+
+  /* Behind an expanded figure. Dark in both themes on purpose: the point of
+     expanding is to look at the image, not at the page around it. */
+  --backdrop: hsl(225 20% 8% / 0.86);
+
+  --selection-bg: hsl(162 40% 86%);
+  --selection-text: hsl(225 8% 11%);
+
+  --code-bg: hsl(48 12% 96%);
+  --code-border: hsl(45 8% 89%);
 
   /* -- 6. Sizing ---------------------------------------------------------- */
 
@@ -141,27 +222,28 @@
   --icon-md: 1rem;
   --icon-lg: 1.25rem;
 
-  --avatar: 5rem;
-  --mark: 0.75rem;
+  --avatar: 4.5rem;
+  --mark: 0.5rem;
 
   /* -- 7. Borders --------------------------------------------------------- */
 
+  /* Two weights only: a hairline between rows, and a solid rule under a group
+     heading. The heavier rule is what makes a group read as a group. */
   --border-hairline: 1px;
   --border-thick: 2px;
   --border-marker: 2px;
-  --cut: 0px;
-  --cut-sm: 0px;
-  --paste-offset: 0px;
 
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
+  /* Nearly square. Radius is not a voice here. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
   --radius-full: 999px;
 
   /* -- 8. Elevation ------------------------------------------------------- */
 
-  --shadow-color: 0 0% 0%;
+  /* There is none. Nothing floats on an index. */
+  --shadow-color: 225 8% 11%;
   --shadow-none: none;
   --shadow-sm: none;
   --shadow-md: none;
@@ -169,16 +251,31 @@
 
   /* -- 9. Motion ---------------------------------------------------------- */
 
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
+  /*
+    Motion is state feedback, plus exactly one authored moment.
+
+    Feedback: colour, a drawn underline, a two-pixel drift on a row's
+    metadata, the toggle turning. All of it is a response to the pointer or
+    the keyboard, all of it on the compositor.
+
+    The authored moment: a post title travels from the index row that linked
+    to it into the article heading, via view transitions. It is the only thing
+    that moves without being touched. Adding a second one is how a site ends
+    up with scattered effects instead of a gesture.
+
+    Everything here is cancelled by the one reduced-motion block in
+    global.css, view transitions included.
+  */
+  --duration-fast: 110ms;
+  --duration-base: 180ms;
+  --duration-slow: 300ms;
   --ease-out: cubic-bezier(0.22, 0.85, 0.24, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* -- 10. State ---------------------------------------------------------- */
 
   --focus-ring: var(--border-thick) solid var(--accent);
-  --focus-offset: 2px;
+  --focus-offset: 3px;
   --disabled-opacity: 0.5;
 
   --z-base: 0;
@@ -188,71 +285,62 @@
   --z-skip-link: 40;
 }
 
-/* Dark stays functional so the toggle keeps working. Undesigned, like the
-   light values above. */
+/*
+  Dark. The scene is a peer reading a post on a phone at night, so this is a
+  reading theme first: soft near-black rather than pure black, and off-white
+  ink rather than white, because white on black at 1.7 leading is where eye
+  strain lives.
+*/
 [data-theme='dark'] {
-  --board: hsl(0 0% 9%);
-  --surface: hsl(0 0% 11%);
-  --surface-raised: hsl(0 0% 14%);
-  --surface-sunken: hsl(0 0% 8%);
-  --surface-inset: hsl(0 0% 18%);
+  --surface: hsl(220 10% 9%);
+  --surface-raised: hsl(220 9% 12%);
+  --surface-sunken: hsl(222 12% 7%);
+  --surface-inset: hsl(220 8% 15%);
 
-  --text: hsl(0 0% 93%);
-  --text-muted: hsl(0 0% 72%);
-  --text-subtle: hsl(0 0% 62%);
-  --text-inverse: hsl(0 0% 11%);
-  --text-on-board: hsl(0 0% 88%);
+  --text: hsl(60 8% 90%);
+  --text-muted: hsl(220 6% 68%);
+  --text-subtle: hsl(220 5% 58%);
+  --text-inverse: hsl(220 10% 9%);
 
-  --border: hsl(0 0% 22%);
-  --border-strong: hsl(0 0% 38%);
-  --border-control: hsl(0 0% 48%);
+  --border: hsl(220 8% 20%);
+  --border-strong: hsl(60 8% 90%);
+  --border-control: hsl(220 6% 46%);
 
-  --accent: hsl(212 90% 70%);
-  --accent-hover: hsl(212 92% 78%);
-  --accent-subtle: hsl(214 40% 18%);
-  --accent-contrast: hsl(0 0% 11%);
-  --accent-text: hsl(212 90% 74%);
+  --accent: hsl(158 44% 66%);
+  --accent-hover: hsl(158 50% 76%);
+  --accent-subtle: hsl(162 26% 16%);
+  --accent-contrast: hsl(220 10% 9%);
 
-  --status-ok: hsl(150 50% 62%);
-  --status-ok-bg: hsl(150 25% 15%);
-  --status-active: hsl(40 85% 62%);
-  --status-active-bg: hsl(40 30% 16%);
-  --status-blocked: hsl(0 75% 70%);
-  --status-blocked-bg: hsl(0 30% 17%);
-  --status-idle: hsl(0 0% 66%);
-  --status-idle-bg: hsl(0 0% 18%);
+  --error: hsl(6 78% 70%);
+  --error-subtle: hsl(6 32% 17%);
 
-  --selection-bg: hsl(214 50% 32%);
-  --selection-text: hsl(0 0% 96%);
+  --selection-bg: hsl(162 30% 28%);
+  --selection-text: hsl(60 8% 94%);
 
-  --code-bg: hsl(0 0% 13%);
-  --code-border: hsl(0 0% 20%);
+  --code-bg: hsl(222 12% 12%);
+  --code-border: hsl(220 8% 19%);
 }
 
-/* Print: flat black on white. */
+/* Print: the CV. Flat black on white, no accent. */
 @media print {
   :root {
-    --board: hsl(0 0% 100%);
     --surface: hsl(0 0% 100%);
     --surface-raised: hsl(0 0% 100%);
     --surface-sunken: hsl(0 0% 100%);
     --surface-inset: hsl(0 0% 100%);
     --text: hsl(0 0% 0%);
-    --text-muted: hsl(0 0% 12%);
-    --text-subtle: hsl(0 0% 30%);
-    --border: hsl(0 0% 62%);
-    --border-strong: hsl(0 0% 40%);
+    --text-muted: hsl(0 0% 15%);
+    --text-subtle: hsl(0 0% 32%);
+    --border: hsl(0 0% 65%);
+    --border-strong: hsl(0 0% 0%);
     --border-control: hsl(0 0% 40%);
     --accent: hsl(0 0% 0%);
     --accent-text: hsl(0 0% 0%);
-    --status-ok: hsl(0 0% 20%);
-    --status-active: hsl(0 0% 20%);
-    --status-blocked: hsl(0 0% 20%);
-    --status-idle: hsl(0 0% 20%);
-    --status-ok-bg: hsl(0 0% 100%);
-    --status-active-bg: hsl(0 0% 100%);
-    --status-blocked-bg: hsl(0 0% 100%);
-    --status-idle-bg: hsl(0 0% 100%);
+    --error: hsl(0 0% 0%);
+    --status-ok: hsl(0 0% 25%);
+    --status-active: hsl(0 0% 25%);
+    --status-blocked: hsl(0 0% 25%);
+    --status-idle: hsl(0 0% 25%);
     --shadow-sm: none;
     --shadow-md: none;
     --shadow-lg: none;

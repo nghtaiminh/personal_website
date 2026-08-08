@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comp C — Index</title>
+<link rel="stylesheet" href="/comps/_shared.css">
+<style>
+/*
+  C — INDEX
+  The homepage IS the table of contents. No hero, no cards, no sections that
+  restate each other — one continuous typeset list where every row is a real
+  destination and the alignment does all the work. The site's structure is the
+  page, so it stays honest as content grows: an empty row is visibly empty.
+  Numbers are tabular so the right edge is a true column.
+*/
+:root{
+  --ink:#191a1d; --muted:#5a5e65; --faint:#9a9ea5;
+  --paper:#fdfdfc; --line:#e8e8e4; --mark:#2f4f8f;
+  --pad:1.05rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#eaeae7;--muted:#a5a9b0;--faint:#71757c;--paper:#131417;--line:#272830;--mark:#8fb0e8}
+}
+body{background:var(--paper);color:var(--ink);font-size:16.5px;line-height:1.6}
+.wrap{max-width:50rem;margin-inline:auto;padding:0 1.75rem}
+
+/* masthead: name and one sentence. that is the whole introduction. */
+.mast{padding-block:4.5rem 3rem}
+.mast h1{font-size:1.0625rem;font-weight:600;letter-spacing:-.005em}
+.mast p{margin-top:.5rem;color:var(--muted);max-width:36rem;font-size:1.0625rem}
+.mast .where{margin-top:.9rem;font-size:12.5px;color:var(--faint);letter-spacing:.02em}
+
+.group{margin-top:2.5rem}
+.group > h2{font-size:12px;font-weight:600;letter-spacing:.055em;
+  text-transform:uppercase;color:var(--faint);padding-bottom:.6rem;
+  border-bottom:1px solid var(--ink)}
+
+/* the row. grid keeps the right column a true edge at every width. */
+.r{display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:baseline;
+  padding-block:var(--pad);border-bottom:1px solid var(--line);
+  text-decoration:none}
+.r .t{font-weight:600;letter-spacing:-.005em}
+.r .d{color:var(--muted);font-size:.9rem;margin-top:.2rem;max-width:34rem}
+.r .n{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;
+  white-space:nowrap;letter-spacing:.02em}
+.r:hover .t{color:var(--mark)}
+.r.empty{color:var(--faint)}
+.r.empty .t{font-weight:400;font-style:italic}
+
+/* one contact row, treated exactly like every other row — the point of the
+   design is that nothing needs special pleading */
+.r.mail .t{font-size:1.25rem}
+
+footer{padding-block:2rem 4rem;font-size:12.5px;color:var(--faint);
+  display:flex;justify-content:space-between;gap:1rem}
+footer a{text-decoration:none}
+
+@media (max-width:34rem){
+  .r{grid-template-columns:1fr;gap:.25rem}
+  .r .n{order:-1}
+  .mast{padding-block:3rem 2rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="mast">
+    <h1>Minh Nguyen</h1>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod
+       tempor incididunt ut labore et dolore magna aliqua.</p>
+    <p class="where">Frontend engineer · Ho Chi Minh City · <a href="#" style="color:inherit">hello@minhnguyen.dev</a></p>
+  </div>
+
+  <section class="group">
+    <h2>Work</h2>
+    <a class="r" href="#">
+      <span><span class="t">Tab Guard</span>
+        <span class="d">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</span></span>
+      <span class="n">Refactoring</span>
+    </a>
+    <a class="r" href="#">
+      <span><span class="t">IG HQ Downloader</span>
+        <span class="d">Sed ut perspiciatis unde omnis iste natus error sit voluptatem.</span></span>
+      <span class="n">Shipped</span>
+    </a>
+  </section>
+
+  <section class="group">
+    <h2>Writing</h2>
+    <a class="r" href="#">
+      <span><span class="t">Lorem ipsum dolor sit amet consectetur</span>
+        <span class="d">Duis aute irure dolor in reprehenderit in voluptate velit esse.</span></span>
+      <span class="n">2026 · 01</span>
+    </a>
+    <a class="r" href="#">
+      <span><span class="t">Nemo enim ipsam voluptatem quia voluptas</span>
+        <span class="d">Excepteur sint occaecat cupidatat non proident sunt in culpa.</span></span>
+      <span class="n">2026 · 02</span>
+    </a>
+    <div class="r empty">
+      <span><span class="t">Not written yet</span>
+        <span class="d">The section opens at three.</span></span>
+      <span class="n">— · 03</span>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Elsewhere</h2>
+    <a class="r mail" href="#">
+      <span class="t">hello@minhnguyen.dev</span><span class="n">Email</span>
+    </a>
+    <a class="r" href="#"><span class="t">CV</span><span class="n">Print or PDF</span></a>
+    <a class="r" href="#"><span class="t">GitHub</span><span class="n">minhnguyen</span></a>
+  </section>
+
+  <footer>
+    <span>© 2026</span>
+    <a href="#">Đọc bằng tiếng Việt</a>
+  </footer>
+
+</div>
+<span class="comp-tag">C — Index</span>
+</body>
+</html>
