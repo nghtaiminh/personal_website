@@ -25,7 +25,7 @@ src/
   i18n/ui.ts   UI strings
 ```
 
-Pushes to `main` typecheck, build, and deploy to Cloudflare Pages
-(`.github/workflows/deploy.yml`).
+Pushes to `main` deploy to Cloudflare Pages, which builds from Git. GitHub
+Actions typechecks in parallel (`.github/workflows/ci.yml`).
 
 Working on this repo: see [AGENTS.md](./AGENTS.md).

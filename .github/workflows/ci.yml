@@ -1,0 +1,40 @@
+name: Check
+
+# Deploying is Cloudflare Pages' job — it builds from Git on every push to main.
+# This runs the typecheck Cloudflare does not, so a type error surfaces on the
+# pull request instead of in a build log after it is already merged.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same .nvmrc Cloudflare reads, so the two builds cannot drift on Node.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Must be 0 errors, 0 warnings, 0 hints — `astro check` exits non-zero on
+      # any of the three.
+      - run: npx astro check
+
+      - run: npm run build

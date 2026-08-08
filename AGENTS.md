@@ -125,21 +125,25 @@ with footer.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs `astro check` then `astro build` on every
-pull request, and additionally deploys `dist/` to Cloudflare Pages on push to
-`main`. The typecheck is the gate — it must stay blocking.
+Cloudflare Pages builds from Git. A push to `main` triggers `npm run build` and
+publishes `dist/`; the build settings live in the Cloudflare dashboard, not here.
 
-Node is pinned in `.nvmrc`; CI reads that file, so bumping it there is enough.
+`.github/workflows/ci.yml` runs `astro check` and `astro build` in parallel with
+that. It deploys nothing — it exists because Cloudflare does not typecheck, so
+without it a type error only appears after merge.
 
-Two things live outside the repo and will not error until they are wrong:
+Node comes from `.nvmrc`. Both Cloudflare and CI read it, so bumping that one
+file keeps them in step.
 
-- Repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-- The Pages project name, hardcoded as `personal-website` in the deploy step. It
-  must match the project in the Cloudflare account or the upload 404s.
+Two things bite here:
 
-`public/_headers` is Cloudflare's cache and security header format. It is copied
-into `dist/` verbatim and only takes effect once deployed, so a mistake in it is
-invisible locally.
+- **Never install `@astrojs/cloudflare`.** This site is `output: 'static'` and
+  needs no adapter. Cloudflare's *Workers* "Import a repository" flow injects one
+  automatically and the build then fails inside adapter code. Use the *Pages*
+  "Connect to Git" flow, which only runs the build command.
+- `public/_headers` is Cloudflare's cache and security header format. It is
+  copied into `dist/` verbatim and only takes effect once deployed, so a mistake
+  in it is invisible locally.
 
 ## Known stale
 
