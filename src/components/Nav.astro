@@ -86,6 +86,16 @@ function isCurrent(path: string) {
     overflow: visible;
   }
 
+  /* Gone on phones. Three stacked bars beside a title is the universal shape of
+     a menu button, and the wordmark it sits next to already identifies the
+     site. Its stagger is hover-only, so on touch it was a static icon that
+     invited a tap and did nothing. */
+  @media (width < 40rem) {
+    .mark {
+      display: none;
+    }
+  }
+
   .mark rect {
     fill: var(--text);
     transition:

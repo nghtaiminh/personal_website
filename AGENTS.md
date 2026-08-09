@@ -49,6 +49,15 @@ is not applied to a child component's root element, so a scoped selector in the
 parent will never match something rendered by `<Container>` or `<Prose>`. Use
 `:global()` or move the rule into `components.css`.
 
+**Astro scoping also changes specificity.** It appends `[data-astro-cid-*]` to
+*every* compound in a selector, so each compound is worth one extra class. A
+state rule like `.toc a[aria-current]` (two compounds → 0,4,1) therefore loses to
+a structural rule like `.toc .top > a` (three compounds → 0,5,1), even though the
+source reads as a tie. Count compounds, not source specificity, and name the
+structural part explicitly in state rules rather than reaching for a short
+selector. This has silently defeated the contents-rail markers twice. The only
+reliable check is reading the emitted CSS in `dist/_astro/`.
+
 **Astro 7 replaced remark.** `remark-reading-time` and `rehype-autolink-headings`
 recipes do not apply. Reading time is computed from `entry.body` in
 `lib/content.ts`; heading anchors are added by a script in `Prose.astro`.

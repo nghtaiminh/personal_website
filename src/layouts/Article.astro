@@ -143,7 +143,7 @@ const metaParts = [
           </h2>
           <ol role="list">
             {contents.map((heading) => (
-              <li class:list={[heading.depth === 3 && 'sub']}>
+              <li class:list={[heading.depth === 3 ? 'sub' : 'top']}>
                 <a href={`#${heading.slug}`}>{heading.text}</a>
               </li>
             ))}
@@ -270,11 +270,6 @@ const metaParts = [
     border-block-end: var(--border-hairline) solid var(--border);
   }
 
-  /* Marked by the observer as you pass each section. */
-  .toc a[aria-current='true'] {
-    color: var(--accent);
-  }
-
   .toc ol {
     margin-block-start: var(--space-2xs);
     list-style: none;
@@ -285,58 +280,77 @@ const metaParts = [
     line-height: var(--leading-snug);
   }
 
-  /* Block, so the row is the target — the text alone is under 24px. */
+  /* Block, so the row is the target — the text alone is under 24px. The inline
+     padding is the marker gutter: every row reserves it, so marking one never
+     shifts the rail sideways. */
   .toc a {
     display: block;
     padding-block: 0.32rem;
+    padding-inline-start: var(--space-2xs);
     min-block-size: var(--tap-min);
     text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   /* Two levels, told apart by size, weight and colour rather than indentation
-     alone — these titles wrap to two lines in a 208px rail. */
-  .toc > ol > li:not(.sub) > a {
+     alone — these titles wrap to two lines in a 208px rail.
+
+     Both level rules score one class, one class and one type, so the state
+     rules below tie with them and win on source order. Written as
+     `> ol > li:not(.sub) > a` this rule outscored `[aria-current]` and silently
+     stopped a current section from ever changing colour. */
+  .toc .top > a {
     font-size: var(--size-sm);
     font-weight: 600;
     color: var(--text);
   }
 
-  .toc li.sub > a {
+  /* The hairline groups a run of subsections. It sits in the same gutter the
+     marker paints into, so a marked row replaces it instead of doubling it. */
+  .toc .sub > a {
     font-size: var(--size-2xs);
     font-weight: 400;
     color: var(--text-subtle);
+    box-shadow: inset var(--border-hairline) 0 0 0 var(--border);
   }
 
-  /* Groups a run of subsections under its section. */
-  .toc li.sub {
+  .toc .sub {
     padding-inline-start: var(--space-xs);
-    border-inline-start: var(--border-hairline) solid var(--border);
     margin-inline-start: var(--space-3xs);
   }
 
   /* Air before each new section, but not above the first. */
-  .toc li.sub + li:not(.sub) {
+  .toc .sub + .top {
     margin-block-start: var(--space-2xs);
   }
 
-  .toc a:hover {
+  /* State. One language at both levels — the marker is always a line in the
+     gutter and only its colour carries meaning.
+
+     Each level is named explicitly rather than matched with a bare `.toc a`.
+     Astro scopes every compound selector with its own `data-astro-cid`
+     attribute, so a two-part selector scores a full class lower than the
+     three-part level rules above and loses to them silently. Verify this in
+     `dist`, not here: the scoping is invisible in source. */
+  .toc .top > a[data-in-section],
+  .toc .sub > a[data-in-section] {
+    color: var(--text);
+    box-shadow: inset var(--border-marker) 0 0 0 var(--text-subtle);
+  }
+
+  .toc .top > a[aria-current='true'],
+  .toc .sub > a[aria-current='true'] {
+    color: var(--accent);
+    box-shadow: inset var(--border-marker) 0 0 0 var(--accent);
+  }
+
+  .toc .top > a:hover,
+  .toc .sub > a:hover {
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 0.18em;
-  }
-
-  /* Current section, at the smaller subsection size. */
-  .toc li.sub > a[aria-current='true'] {
-    color: var(--accent);
-  }
-
-  /* The section a current subheading belongs to. Quieter than the current
-     heading itself — it says where you are, not what you are reading. */
-  .toc a[data-in-section] {
-    color: var(--text);
-    box-shadow: inset var(--border-marker) 0 0 0 var(--accent);
-    padding-inline-start: var(--space-2xs);
-    margin-inline-start: calc(-1 * var(--space-2xs));
   }
 
   .related {
