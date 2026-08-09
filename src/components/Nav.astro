@@ -36,18 +36,17 @@ function isCurrent(path: string) {
   <Container class="flex flex-wrap items-center justify-between gap-2xs py-xs sm:gap-md">
     <a href={localePath('/', lang)} class="home">
       {/*
-        The mark: a margin rule with entries set against it, which is the ruled
-        field of lib/art.ts reduced to its smallest true form. Geometry matches
+        The mark: a square cut by a diagonal seam. Geometry matches
         public/favicon.svg exactly — change one, change both.
 
-        The vertical rule is not decoration. Three horizontals alone read as a
-        menu button; an anchor is what stops that.
+        Solid rather than stroked. Every line-based mark tried here collided with
+        an interface control: three horizontals are a menu, and a vertical anchor
+        turns them into a sidebar toggle. At this size an icon is read by
+        silhouette, and only mass has one of its own.
       */}
       <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <rect class="rule" x="2" y="2" width="2" height="12" rx="0.5" />
-        <rect class="e1" x="6" y="3" width="8" height="2" rx="0.5" />
-        <rect class="e2" x="6" y="7" width="5" height="2" rx="0.5" />
-        <rect class="e3" x="6" y="11" width="7" height="2" rx="0.5" />
+        <polygon class="shard" points="2,2 9.5,2 5.5,14 2,14" />
+        <polygon class="shard-accent" points="11,2 14,2 14,14 7,14" />
       </svg>
       <span>{site.name}</span>
     </a>
@@ -104,35 +103,29 @@ function isCurrent(path: string) {
     }
   }
 
-  /* The rule holds the accent at rest, so the mark carries colour without
-     needing a hover it will never get on touch. */
-  .mark .rule {
+  .mark .shard {
+    fill: var(--text);
+  }
+
+  /* The accent shard carries colour at rest, so the mark is never a flat
+     silhouette on touch, where no hover state is ever reached. */
+  .mark .shard-accent {
     fill: var(--accent);
   }
 
-  .mark .e1,
-  .mark .e2,
-  .mark .e3 {
-    fill: var(--text);
-    transition: width var(--duration-base) var(--ease-out);
+  .mark polygon {
+    transition: transform var(--duration-base) var(--ease-out);
   }
 
-  /* Entries re-rank on hover, so the mark reads as a list being worked through
-     rather than an icon. Width rather than transform — at 14px there is no
-     layout cost, and the margin rule stays put as the thing they hang off. */
-  .home:hover .mark .e1 {
-    width: 5px;
-    transition-delay: 0ms;
+  /* The seam opens on hover. Half a user unit each way is nearly nothing at
+     14px, which is the point — it should register as the mark breathing, not
+     as two pieces coming apart. */
+  .home:hover .mark .shard {
+    transform: translateX(-0.5px);
   }
 
-  .home:hover .mark .e2 {
-    width: 8px;
-    transition-delay: 60ms;
-  }
-
-  .home:hover .mark .e3 {
-    width: 6px;
-    transition-delay: 120ms;
+  .home:hover .mark .shard-accent {
+    transform: translateX(0.5px);
   }
 
   .nav-link {

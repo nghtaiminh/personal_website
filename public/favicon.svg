@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-    <rect class="rule" x="2" y="2" width="2" height="12" rx="0.5" />
-    <rect class="entry" x="6" y="3" width="8" height="2" rx="0.5" />
-    <rect class="entry" x="6" y="7" width="5" height="2" rx="0.5" />
-    <rect class="entry" x="6" y="11" width="7" height="2" rx="0.5" />
+    <polygon class="shard" points="2,2 9.5,2 5.5,14 2,14" />
+    <polygon class="shard-accent" points="11,2 14,2 14,14 7,14" />
     <style>
-        .entry { fill: #1a1c1f; }
-        .rule { fill: #1b4b3d; }
+        .shard { fill: #1a1c1f; }
+        .shard-accent { fill: #1b4b3d; }
         @media (prefers-color-scheme: dark) {
-            .entry { fill: #f4f4f0; }
-            .rule { fill: #52c39d; }
+            .shard { fill: #f4f4f0; }
+            .shard-accent { fill: #52c39d; }
         }
     </style>
 </svg>
