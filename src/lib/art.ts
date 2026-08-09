@@ -1,16 +1,12 @@
 /*
-  Deterministic abstract artwork, built from the shape of the site itself.
-
-  An index page seen from far enough away that the words dissolve into rules:
-  left-aligned rows in groups, a few longer title rows, short note rows under
-  them, and marks on the right column. Same vocabulary as every list on the
-  site, at a scale where it reads as texture.
+  Deterministic abstract artwork: an index page seen from far enough away that
+  the words dissolve into rules.
 
   Geometry only, so the same field can be drawn as inline SVG on the page (where
   it must follow the theme) and rasterised into a social card.
 
-  Seeded by a string, so a given post always gets the same field: the artwork is
-  stable across builds and no files need to be tracked to keep it that way.
+  Seeded by a string, so a given post always gets the same field across builds
+  and nothing has to be tracked to keep it that way.
 */
 
 export type Tone = 'title' | 'note' | 'accent';

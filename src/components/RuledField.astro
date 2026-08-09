@@ -1,9 +1,7 @@
 ---
-// Abstract artwork drawn from the site's own list geometry. See lib/art.ts.
-//
 // Inline SVG rather than an image file: the colours are tokens, so the field
 // follows the theme toggle, which a <picture> keyed on a media query cannot do.
-// It also costs no request and cannot shift the layout.
+// Geometry is in lib/art.ts.
 import { ruledField } from '../lib/art';
 
 interface Props {
@@ -64,8 +62,8 @@ const field = ruledField(seed, { width, height, rows, weight, meta, margin });
     max-inline-size: 100%;
   }
 
-  /* Texture, not content: the field sits well under the type it accompanies,
-     or it competes with the list it is an abstraction of. */
+  /* Kept well under the type it accompanies, or it competes with the list it is
+     an abstraction of. */
   .rule--title {
     fill: var(--text);
     opacity: 0.2;

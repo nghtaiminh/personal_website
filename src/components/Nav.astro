@@ -1,6 +1,5 @@
 ---
-// Primary navigation: Work, Writing, CV, About. The language switch lives in
-// the footer, so this stays short enough to scan.
+// The language switch lives in the footer, so this stays short enough to scan.
 import ThemeToggle from './ThemeToggle.astro';
 import Container from './layout/Container.astro';
 import { site } from '../data/site';
@@ -35,15 +34,9 @@ function isCurrent(path: string) {
 <header class="border-b border-line">
   <Container class="flex flex-wrap items-center justify-between gap-2xs py-xs sm:gap-md">
     <a href={localePath('/', lang)} class="home">
-      {/*
-        The mark: a square cut by a diagonal seam. Geometry matches
-        public/favicon.svg exactly — change one, change both.
-
-        Solid rather than stroked. Every line-based mark tried here collided with
-        an interface control: three horizontals are a menu, and a vertical anchor
-        turns them into a sidebar toggle. At this size an icon is read by
-        silhouette, and only mass has one of its own.
-      */}
+      {/* Geometry matches public/favicon.svg exactly — change one, change both.
+          Solid rather than stroked: at this size stacked strokes read as a menu
+          button, and only mass has a silhouette of its own. */}
       <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <polygon class="shard" points="2,2 9.5,2 5.5,14 2,14" />
         <polygon class="shard-accent" points="11,2 14,2 14,14 7,14" />
@@ -93,10 +86,8 @@ function isCurrent(path: string) {
     overflow: visible;
   }
 
-  /* Gone on phones. Three stacked bars beside a title is the universal shape of
-     a menu button, and the wordmark it sits next to already identifies the
-     site. Its stagger is hover-only, so on touch it was a static icon that
-     invited a tap and did nothing. */
+  /* Gone on phones: the wordmark beside it already identifies the site, and the
+     hover state it depends on never fires on touch. */
   @media (width < 40rem) {
     .mark {
       display: none;
@@ -107,8 +98,7 @@ function isCurrent(path: string) {
     fill: var(--text);
   }
 
-  /* The accent shard carries colour at rest, so the mark is never a flat
-     silhouette on touch, where no hover state is ever reached. */
+  /* Coloured at rest, so the mark is never flat on touch. */
   .mark .shard-accent {
     fill: var(--accent);
   }
@@ -117,9 +107,8 @@ function isCurrent(path: string) {
     transition: transform var(--duration-base) var(--ease-out);
   }
 
-  /* The seam opens on hover. Half a user unit each way is nearly nothing at
-     14px, which is the point — it should register as the mark breathing, not
-     as two pieces coming apart. */
+  /* Half a unit each way is nearly nothing at 14px, which is the point: the
+     seam should look like it breathes, not like it comes apart. */
   .home:hover .mark .shard {
     transform: translateX(-0.5px);
   }

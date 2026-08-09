@@ -1,14 +1,9 @@
 /*
-  Generates one social card per route into public/og/.
+  One social card per route into public/og/. Run after adding or renaming a
+  post: `node scripts/og.mjs`.
 
-  Run after adding or renaming a post:
-
-    node scripts/og.mjs
-
-  Cards are abstract — the same ruled field the site draws on the homepage and
-  the writing index, seeded by the route so each one is stable and distinct.
-  There is no text on them: librsvg ignores an embedded woff2 and falls back to
-  a system face, and a card set in the wrong font is worse than one set in none.
+  Cards carry no text: librsvg ignores an embedded woff2 and falls back to a
+  system face, and a card set in the wrong font is worse than one set in none.
   og:title carries the words in every client that renders a card.
 
   Head.astro falls back to site.ogImage when a card is missing, so forgetting to

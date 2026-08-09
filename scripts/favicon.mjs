@@ -1,13 +1,10 @@
 /*
-  Builds public/favicon.ico from the same geometry as favicon.svg.
+  Builds public/favicon.ico from the same geometry as favicon.svg:
+  `node scripts/favicon.mjs`.
 
-    node scripts/favicon.mjs
-
-  The SVG is the real favicon; this exists only for browsers and crawlers that
-  request /favicon.ico regardless of what the page declares. Its fills are
-  written out literally rather than reused from favicon.svg, because an ICO
-  cannot respond to a colour scheme and librsvg ignores the `prefers-color-
-  scheme` block in that file anyway.
+  Fills are duplicated here rather than read from favicon.svg because an ICO
+  cannot respond to a colour scheme, and librsvg ignores that file's
+  `prefers-color-scheme` block anyway.
 */
 import sharp from 'sharp';
 import { writeFileSync } from 'node:fs';

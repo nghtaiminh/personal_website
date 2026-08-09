@@ -262,8 +262,8 @@ const metaParts = [
     flex: none;
   }
 
-  /* Contents. Inline at the top on narrow screens; the wide-screen rule that
-     moves it into the left rail lives in components.css. */
+  /* The wide-screen rule that moves this into the left rail lives in
+     components.css. */
   .toc {
     margin-block-end: var(--space-lg);
     padding-block-end: var(--space-md);
@@ -294,12 +294,10 @@ const metaParts = [
       box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  /* Two levels, told apart by size, weight and colour rather than indentation
-     alone — these titles wrap to two lines in a 208px rail.
-
-     Both level rules score one class, one class and one type, so the state
-     rules below tie with them and win on source order. Written as
-     `> ol > li:not(.sub) > a` this rule outscored `[aria-current]` and silently
+  /* Levels are told apart by size and weight, not indentation alone — these
+     titles wrap to two lines in a 208px rail. Keep both level rules at one
+     class, one class and one type so the state rules below can tie with them;
+     as `> ol > li:not(.sub) > a` this outscored `[aria-current]` and silently
      stopped a current section from ever changing colour. */
   .toc .top > a {
     font-size: var(--size-sm);
@@ -326,14 +324,11 @@ const metaParts = [
     margin-block-start: var(--space-2xs);
   }
 
-  /* State. One language at both levels — the marker is always a line in the
-     gutter and only its colour carries meaning.
-
-     Each level is named explicitly rather than matched with a bare `.toc a`.
-     Astro scopes every compound selector with its own `data-astro-cid`
-     attribute, so a two-part selector scores a full class lower than the
-     three-part level rules above and loses to them silently. Verify this in
-     `dist`, not here: the scoping is invisible in source. */
+  /* Both levels are named explicitly rather than matched with a bare `.toc a`.
+     Astro scopes every compound selector with its own `data-astro-cid`, so a
+     two-part selector scores a full class lower than the three-part level rules
+     above and loses to them silently. Verify in `dist`, not here — the scoping
+     is invisible in source. */
   .toc .top > a[data-in-section],
   .toc .sub > a[data-in-section] {
     color: var(--text);
@@ -399,17 +394,12 @@ const metaParts = [
 
 <script>
   /*
-    Marks the current section in the contents, standing in for a progress bar.
-
     Position-based rather than IntersectionObserver: "which heading did I last
     pass" is a question about scroll position, and expressing it as intersection
-    got both ends wrong. A heading only fired on the way in, so the sections at
-    the foot of a page — which never scroll far enough to cross the trigger line
-    — could never become current, and a section's own h2 was replaced by its
-    first h3 the moment one appeared.
-
-    A current h3 also marks the h2 it sits under, so the section you are in is
-    always shown, not just the nearest subheading.
+    got both ends wrong. Headings only fired on the way in, so sections at the
+    foot of a page — which never scroll far enough to cross the trigger line —
+    could never become current, and a section's own h2 was replaced by its first
+    h3 the moment one appeared.
   */
   const TRIGGER = 140;
 
