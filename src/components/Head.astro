@@ -66,6 +66,12 @@ const personSchema = {
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 
+{/* The SVG is the real icon: it holds the accent and follows the tab's colour
+    scheme. The .ico is only for clients that ignore rel="icon" and request
+    /favicon.ico directly, which is what was happening before these existed. */}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+
 {/* Tints the mobile browser bar. Values live in site.ts because a meta tag
     cannot read a CSS variable. */}
 <meta name="theme-color" content={site.themeColor.light} media="(prefers-color-scheme: light)" />
