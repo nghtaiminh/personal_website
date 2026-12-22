@@ -134,6 +134,18 @@
   --map-shoal-far: hsl(202 46% 91%);
   --map-shoal-near: hsl(200 52% 96%);
   --map-coast: hsl(210 40% 32%);
+  --map-land: hsl(42 34% 91%);
+  --map-wood: hsl(96 24% 81%);
+  --map-sand: hsl(42 52% 85%);
+  --map-town: hsl(34 24% 86%);
+  --map-building: hsl(32 20% 80%);
+  --map-road: hsl(0 0% 100%);
+  --map-road-edge: hsl(34 20% 74%);
+  --map-border: hsl(210 18% 52%);
+  --map-label: hsl(210 50% 18%);
+  --map-detail: hsl(208 26% 33%);
+  --map-sea-label: hsl(205 50% 32%);
+  --map-halo: hsl(42 40% 96%);
 
   /* Genuine failure only: a 404, a broken form. */
   --error: hsl(6 70% 38%);
@@ -237,6 +249,18 @@
   --map-shoal-far: hsl(206 40% 23%);
   --map-shoal-near: hsl(204 36% 31%);
   --map-coast: hsl(203 30% 72%);
+  --map-land: hsl(207 22% 21%);
+  --map-wood: hsl(160 18% 21%);
+  --map-sand: hsl(42 16% 27%);
+  --map-town: hsl(207 18% 26%);
+  --map-building: hsl(207 16% 31%);
+  --map-road: hsl(207 16% 40%);
+  --map-road-edge: hsl(208 30% 15%);
+  --map-border: hsl(206 20% 56%);
+  --map-label: hsl(204 30% 92%);
+  --map-detail: hsl(204 20% 78%);
+  --map-sea-label: hsl(203 44% 72%);
+  --map-halo: hsl(208 40% 12%);
 
   --error: hsl(6 78% 72%);
 

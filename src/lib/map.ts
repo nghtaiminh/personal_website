@@ -1,4 +1,4 @@
-import { project, WORLD, WORLD_HEIGHT } from './projection';
+import { NORTH, project, SOUTH, WORLD } from './projection';
 
 /** What the map shows: its centre and width, in map units. */
 export interface View {
@@ -12,21 +12,23 @@ interface Point {
   y: number;
 }
 
-/** Closer than this the coastline has no more detail to show. */
-const CLOSEST = 350;
+/** Closer than this the drawn coastline has no more detail to show. */
+export const CLOSEST_DRAWN = 350;
+/** A few streets. */
+export const CLOSEST_TILES = 0.3;
 /** About a country and its neighbours. */
-export const REGION = 1100;
+const REGION = 1100;
 /** Land drawn past each edge, as a share of the view. */
 const MARGIN = 0.1;
 
 /** Keeps the view on the world; a side the world cannot fill is centred. */
-export function clampView({ x, y, w }: View, aspect: number): View {
-  const width = Math.min(WORLD, Math.max(CLOSEST, w));
-  const hold = (value: number, half: number, size: number) =>
-    half * 2 >= size ? size / 2 : Math.min(size - half, Math.max(half, value));
+export function clampView({ x, y, w }: View, aspect: number, closest = CLOSEST_DRAWN): View {
+  const width = Math.min(WORLD, Math.max(closest, w));
+  const hold = (value: number, half: number, from: number, to: number) =>
+    half * 2 >= to - from ? (from + to) / 2 : Math.min(to - half, Math.max(from + half, value));
   return {
-    x: hold(x, width / 2, WORLD),
-    y: hold(y, width / aspect / 2, WORLD_HEIGHT),
+    x: hold(x, width / 2, 0, WORLD),
+    y: hold(y, width / aspect / 2, NORTH, SOUTH),
     w: width,
   };
 }
@@ -39,7 +41,7 @@ export function fitView(points: Point[], aspect: number, atLeast = REGION): View
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
   const w = Math.max(atLeast, (right - left) * 1.4, (bottom - top) * aspect * 1.7);
-  return clampView({ x: (left + right) / 2, y: (top + bottom) / 2, w }, aspect);
+  return clampView({ x: (left + right) / 2, y: (top + bottom) / 2, w }, aspect, atLeast);
 }
 
 export const viewBox = ({ x, y, w }: View, aspect: number) => ({
@@ -58,7 +60,7 @@ export function graticule(): string {
   return [...meridians, ...parallels].join('');
 }
 
-type Ring = [x: number, y: number][];
+export type Ring = [x: number, y: number][];
 type Box = ReturnType<typeof viewBox>;
 
 /** Reads the outline written by scripts/coastline.mjs, whose steps are relative. */
@@ -79,9 +81,34 @@ export function parseCoastline(path: string): Ring[] {
     });
 }
 
+/** Positive for land and negative for a lake, as the outline winds them opposite ways. */
+const area = (ring: Ring) =>
+  ring.reduce((sum, [x, y], i) => {
+    const [nx, ny] = ring[(i + 1) % ring.length];
+    return sum + x * ny - nx * y;
+  }, 0) / 2;
+
+/** All water as polygons: the sea with the land cut out of it, then each lake. */
+export function waterShapes(rings: Ring[]): Ring[][] {
+  const onMap = rings
+    .map((ring) => cut(cut(ring, 0, 0, 1), 0, WORLD, -1))
+    .filter((ring) => ring.length > 2);
+  const sea: Ring = [
+    [0, 0],
+    [WORLD, 0],
+    [WORLD, WORLD],
+    [0, WORLD],
+  ];
+  return [
+    [sea, ...onMap.filter((ring) => area(ring) > 0)],
+    ...onMap.filter((ring) => area(ring) < 0).map((lake) => [lake]),
+  ];
+}
+
 /** Keeps the part of a ring on one side of a line, closing it along that line. */
 function cut(ring: Ring, axis: 0 | 1, limit: number, sign: 1 | -1): Ring {
   const kept: Ring = [];
+  if (ring.length === 0) return kept;
   let last = ring[ring.length - 1];
   for (const point of ring) {
     const inside = (point[axis] - limit) * sign >= 0;
@@ -106,10 +133,8 @@ export function landPath(rings: Ring[], box: Box, detail: number): string {
   const bottom = box.y + box.height * (1 + MARGIN);
   let path = '';
   for (const ring of rings) {
-    let near = cut(ring, 0, left, 1);
-    if (near.length) near = cut(near, 0, right, -1);
-    if (near.length) near = cut(near, 1, top, 1);
-    if (near.length) near = cut(near, 1, bottom, -1);
+    const across = cut(cut(ring, 0, left, 1), 0, right, -1);
+    const near = cut(cut(across, 1, top, 1), 1, bottom, -1);
     if (near.length < 3) continue;
     let [x, y] = near[0].map(Math.round);
     const start = `M${x} ${y}l`;

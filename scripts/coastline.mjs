@@ -2,7 +2,7 @@
 //   npm pack world-atlas@2 && tar xzf world-atlas-*.tgz
 //   node --experimental-strip-types scripts/coastline.mjs package/land-50m.json
 import { readFileSync, writeFileSync } from 'node:fs';
-import { project, WORLD_HEIGHT } from '../src/lib/projection.ts';
+import { project, SOUTH } from '../src/lib/projection.ts';
 
 const TOLERANCE = 0.8;
 
@@ -89,7 +89,7 @@ const path = topology.objects.land.geometries
   .flatMap((shape) => (shape.type === 'Polygon' ? [shape.arcs] : shape.arcs))
   .flat()
   .map(toRing)
-  .filter((ring) => ring.some(([, lat]) => project(0, Math.max(lat, -85))[1] < WORLD_HEIGHT))
+  .filter((ring) => ring.some(([, lat]) => project(0, Math.max(lat, -85))[1] < SOUTH))
   .flatMap(unwrap)
   .map(toPath)
   .join('');

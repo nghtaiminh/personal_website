@@ -138,10 +138,24 @@ static. Month pages run to December of the year the site was built, and the
 homepage opens at the month it was built, so the site needs a rebuild each month.
 
 `place` puts an entry on the map at `/journal/map`. Entries with the same place
-name share one pin, at the newest entry's coordinates. The map asks no outside
-service for anything: `scripts/coastline.mjs` draws `src/data/coastline.json`
-from Natural Earth, and `lib/map.ts` redraws only the part in view. Drawing the
-whole outline with its shallows on every frame drops it to 3 frames a second.
+name share one pin, at the newest entry's coordinates.
+
+The map has two forms. The page itself holds a drawing of the first view, which
+`lib/map-client.ts` replaces with a MapLibre map once that has loaded. Without
+WebGL, or when OpenFreeMap cannot be reached, the drawing stays and still moves
+and zooms. `lib/map-tiles.ts` is the only file that imports `maplibre-gl`, and it
+is loaded on demand, so no other page pays for it.
+
+- Below zoom 6 the map uses only the site's own files: `coastline.json` (Natural
+  Earth), `map-names.json` (OpenStreetMap) and `images/relief.avif` (painted from
+  Natural Earth II). OpenFreeMap's tiles there weigh up to 2.6 MB a view.
+- `maplibre-gl` stays on version 5. Version 6 downloads about half as much again.
+- The credit line on the map is a condition of using the data. Keep it visible.
+- `DISPUTED` leaves out the data's names around the Paracel and Spratly Islands.
+  `ISLANDS` labels the two groups instead: Quần đảo Hoàng Sa, Quần đảo Trường Sa.
+  `ownName` shows the South China Sea as the East Sea.
+- `lib/projection.ts` must stay Web Mercator, or the drawing and the map no
+  longer line up. Rerun `scripts/coastline.mjs` after any change to it.
 
 Drafts render in dev and are dropped from builds. `series` and `demos` are empty,
 so the build prints two "collection is empty" warnings — expected.

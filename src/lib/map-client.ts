@@ -1,9 +1,24 @@
 import coastline from '../data/coastline.json?url';
-import { clampView, fitView, landPath, parseCoastline, REGION, viewBox, type View } from './map';
+import { toLang } from '../i18n/ui';
+import {
+  clampView,
+  CLOSEST_DRAWN,
+  CLOSEST_TILES,
+  fitView,
+  landPath,
+  parseCoastline,
+  viewBox,
+  type View,
+} from './map';
+import { unproject, WORLD } from './projection';
 
 /** Pins nearer than this, in px, share one pin until the map is closer. */
 const CROWDED = 72;
-const FLIGHT = 700;
+/** A town and the country around it. */
+const NEARBY = 60;
+/** Width of the whole world at zoom 0, in px. */
+const TILE = 512;
+const FLIGHT = 900;
 const REST = 140;
 /** Longer than the fade between two pages. */
 const ARRIVAL = 700;
@@ -12,6 +27,7 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 
 function start(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const canvas = stage.querySelector<HTMLElement>('[data-tiles]')!;
   const svg = stage.querySelector('svg')!;
   const painting = svg.querySelector('image')!;
   const land = svg.querySelector('[data-land]')!;
@@ -35,8 +51,17 @@ function start(root: HTMLElement) {
   let active: Pin | undefined;
   let frame = 0;
   let rest = 0;
-  /* Until the full outline arrives, the page's own land covers the first view. */
+  let tiles: Awaited<ReturnType<typeof import('./map-tiles').openMap>> | undefined;
+  let live = false;
   let rings: ReturnType<typeof parseCoastline> | undefined;
+
+  const closest = () => (live ? CLOSEST_TILES : CLOSEST_DRAWN);
+  const clamp = (next: View) => clampView(next, aspect, closest());
+  const camera = () => ({
+    center: unproject(view.x, view.y),
+    zoom: Math.log2((WORLD * width) / (TILE * view.w)),
+  });
+
 
   /** The shallows are slow to draw, so CSS leaves them out until the map rests. */
   function moving(pause = REST) {
@@ -47,11 +72,13 @@ function start(root: HTMLElement) {
 
   function draw() {
     const box = viewBox(view, aspect);
-    svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
-    for (const [name, value] of Object.entries(box)) painting.setAttribute(name, String(value));
-
     const scale = width / view.w;
-    if (rings) land.setAttribute('d', landPath(rings, box, 1 / scale));
+    tiles?.move(camera());
+    if (!live) {
+      svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
+      for (const [name, value] of Object.entries(box)) painting.setAttribute(name, String(value));
+      if (rings) land.setAttribute('d', landPath(rings, box, 1 / scale));
+    }
 
     const leaders: Pin[] = [];
     /* The chosen place goes first, so a crowded map never folds it into another. */
@@ -73,13 +100,13 @@ function start(root: HTMLElement) {
       pin.more.textContent = pin.crowd.length > 1 ? `+${pin.crowd.length - 1}` : '';
       pin.element.toggleAttribute('data-active', pin === active);
     }
-    zoomIn.disabled = view.w <= clampView({ ...view, w: 0 }, aspect).w;
-    zoomOut.disabled = view.w >= clampView({ ...view, w: Infinity }, aspect).w;
+    zoomIn.disabled = view.w <= clamp({ ...view, w: 0 }).w;
+    zoomOut.disabled = view.w >= clamp({ ...view, w: Infinity }).w;
   }
 
   function show(next: View) {
     cancelAnimationFrame(frame);
-    view = clampView(next, aspect);
+    view = clamp(next);
     moving();
     draw();
   }
@@ -88,13 +115,13 @@ function start(root: HTMLElement) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(next);
     cancelAnimationFrame(frame);
     const from = view;
-    const to = clampView(next, aspect);
+    const to = clamp(next);
     const began = performance.now();
     const step = (now: number) => {
       const t = ease(Math.min(1, Math.max(0, (now - began) / FLIGHT)));
       const w = from.w * (to.w / from.w) ** t;
       /* Tied to the width, so the target stays on course while the map zooms. */
-      const along = Math.abs(to.w - from.w) < 1 ? t : (w - from.w) / (to.w - from.w);
+      const along = Math.abs(to.w / from.w - 1) < 0.01 ? t : (w - from.w) / (to.w - from.w);
       view = { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along, w };
       moving();
       draw();
@@ -106,7 +133,7 @@ function start(root: HTMLElement) {
   /** The view `from` zoomed, with the map point under the pointer staying put. */
   function zoomed(from: View, factor: number, clientX: number, clientY: number): View {
     const { left, top } = stage.getBoundingClientRect();
-    const { w } = clampView({ ...from, w: from.w * factor }, aspect);
+    const { w } = clamp({ ...from, w: from.w * factor });
     const dx = ((clientX - left) / width - 0.5) * (from.w - w);
     const dy = (((clientY - top) * aspect) / width - 0.5) * ((from.w - w) / aspect);
     return { x: from.x + dx, y: from.y + dy, w };
@@ -117,7 +144,7 @@ function start(root: HTMLElement) {
     active = pin;
     if (!pin) return draw();
     history.replaceState(history.state, '', pin.element.hash);
-    fly({ x: pin.x, y: pin.y, w: Math.min(view.w, REGION) });
+    fly({ x: pin.x, y: pin.y, w: Math.min(view.w, NEARBY) });
   }
 
   zoomIn.addEventListener('click', () => fly({ ...view, w: view.w * 0.5 }));
@@ -127,7 +154,7 @@ function start(root: HTMLElement) {
   for (const pin of pins) {
     pin.element.addEventListener('click', (event) => {
       event.preventDefault();
-      const apart = fitView(pin.crowd, aspect, 0);
+      const apart = fitView(pin.crowd, aspect, closest());
       if (pin.crowd.length > 1 && apart.w < view.w * 0.9) return fly(apart);
       pin.details.open = true;
       select(pin);
@@ -199,9 +226,11 @@ function start(root: HTMLElement) {
   });
 
   new ResizeObserver(() => {
+    if (!stage.clientHeight) return;
     if (stage.clientWidth === width && stage.clientWidth / stage.clientHeight === aspect) return;
     width = stage.clientWidth;
     aspect = width / stage.clientHeight;
+    tiles?.resize();
     show(view);
   }).observe(stage);
 
@@ -209,18 +238,44 @@ function start(root: HTMLElement) {
   if (linked) {
     linked.details.open = true;
     active = linked;
-    view = clampView({ x: linked.x, y: linked.y, w: REGION }, aspect);
+    view = clamp({ x: linked.x, y: linked.y, w: NEARBY });
   }
   moving(ARRIVAL);
   draw();
 
-  fetch(coastline)
-    .then((response) => response.json())
-    .then(({ path }) => {
-      rings = parseCoastline(path);
-      draw();
-    })
-    .catch(() => {});
+  const first = view;
+  function goLive() {
+    live = true;
+    stage.toggleAttribute('data-live', true);
+    if (linked && view === first) fly({ ...view, w: NEARBY });
+    else draw();
+  }
+
+  let left = false;
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      left = true;
+      tiles?.close();
+    },
+    { once: true }
+  );
+
+  async function load() {
+    const library = import('./map-tiles');
+    const { path } = await (await fetch(coastline)).json();
+    /* The page's own land covers only the first view. */
+    rings = parseCoastline(path);
+    draw();
+    const { openMap } = await library;
+    const lang = toLang(document.documentElement.lang);
+    const map = await openMap(canvas, lang, pins, rings, camera(), goLive);
+    if (left) return map.close();
+    tiles = map;
+    draw();
+  }
+  /* Without WebGL or a connection this fails, and the drawing stays in use. */
+  load().catch(() => {});
 }
 
 export function bindMap() {

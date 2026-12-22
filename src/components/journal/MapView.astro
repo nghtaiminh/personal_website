@@ -25,6 +25,8 @@ const land = landPath(parseCoastline(coastline.path), box, box.width / 450);
 const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, format: 'avif', quality: 45 });
 ---
 
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+
 {places.length === 0 && <p>{t('map.none')}</p>}
 {
   places.length > 0 && (
@@ -55,6 +57,7 @@ const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, f
           </g>
           <use class="coast" href="#land" />
         </svg>
+        <div class="tiles" data-tiles aria-hidden="true" />
 
         {places.map((place) => (
           <a
@@ -74,6 +77,13 @@ const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, f
             </span>
           </a>
         ))}
+
+        <p class="credit">
+          <a href="https://openfreemap.org">OpenFreeMap</a>{' '}
+          <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>{' '}
+          {t('map.data')}{' '}
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+        </p>
 
         <div class="controls">
           <button type="button" data-zoom="in" aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
@@ -151,6 +161,22 @@ const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, f
     display: block;
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  .tiles {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .tiles :global(canvas) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .stage[data-live] .tiles {
+    opacity: 1;
   }
 
   .stage > svg use,
@@ -293,6 +319,23 @@ const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, f
     margin-inline-start: 0.35em;
     color: var(--mark);
     font-weight: var(--weight-strong);
+  }
+
+  .credit {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    padding: 0.15rem 0.5rem;
+    border-start-end-radius: var(--radius-sm);
+    background-color: var(--surface-raised);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--size-2xs);
+  }
+
+  .credit a {
+    color: inherit;
   }
 
   .controls {

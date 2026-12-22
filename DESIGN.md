@@ -82,10 +82,11 @@ nowhere is dimmed.
 
 ## Map
 
-An old sea chart whose land is a window onto June's painting, chosen because it
-has no horizon. The sea pales towards the coast. There are no borders and no
-country names; the pins, which are the entries' own pictures, say where things
-are. Pins too close to tell apart share one until the map is nearer. The list
+A painted relief of real mountains and deserts, with real names in the site's own
+faces and the reader's language. Closer in, the relief fades to paper and roads,
+towns, beaches and woods appear in the site's colours. Until the map has loaded,
+and whenever it cannot, an old sea chart stands in its place, its land a window
+onto June's painting. The pins are the entries' own pictures. Pins too close to tell apart share one until the map is nearer. The list
 beside it holds the same places, so nothing depends on using the map.
 
 ## Directions already spent
