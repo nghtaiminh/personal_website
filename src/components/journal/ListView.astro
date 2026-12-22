@@ -1,5 +1,5 @@
 ---
-// Without JavaScript the filters stay hidden and the full list still reads.
+// Without JavaScript the filters are hidden and the full list still reads.
 import { Icon } from 'astro-icon/components';
 import EntryRow from './EntryRow.astro';
 import Facet from './Facet.astro';
@@ -25,7 +25,7 @@ const sorted = (values: string[]) => values.sort((a, b) => a.localeCompare(b, la
 
 const topics = sorted(present(entries.map((e) => e.topic))).map((topic) => {
   const own = entries.filter((entry) => entry.topic === topic);
-  return { value: topic, entry: own.find((entry) => !entry.detail) ?? own[0] };
+  return { value: topic, count: own.length, entry: own.find((entry) => !entry.detail) ?? own[0] };
 });
 
 /* How much of a small clock face each reading time fills. */
@@ -37,9 +37,10 @@ const labels = sorted(present(entries.flatMap((e) => e.tags)));
 const kinds = present(entries.map((e) => e.kind)) as EntryKind[];
 const years = present(entries.map((e) => String(e.year)));
 const places = sorted(present(entries.map((e) => e.place)));
+const count = (test: (entry: JournalEntry) => boolean) => entries.filter(test).length;
 ---
 
-<form class="filters" data-journal-filters role="search" aria-label={t('filter.title')} hidden>
+<form class="filters" data-journal-filters role="search" aria-label={t('filter.title')}>
   <div class="top">
     <label class="search">
       <Icon name="lucide:search" aria-hidden="true" />
@@ -52,7 +53,9 @@ const places = sorted(present(entries.map((e) => e.place)));
       />
     </label>
     <p class="result">
-      <span data-result data-template={t('filter.result')} role="status"></span>
+      <span data-result data-template={t('filter.result')} role="status">
+        {t('filter.result', { n: entries.length, total: entries.length })}
+      </span>
       <button type="reset" data-clear hidden>
         <Icon name="lucide:x" aria-hidden="true" />
         {t('filter.clear')}
@@ -64,14 +67,14 @@ const places = sorted(present(entries.map((e) => e.place)));
     topics.length > 0 && (
       <Facet icon="lucide:shapes" title={t('filter.topic')}>
         <div class="wall">
-          {topics.map(({ value, entry }) => (
+          {topics.map(({ value, count, entry }) => (
             <label class="picture">
               <input type="checkbox" name="topic" value={value} />
               <Thumb entry={entry} sizes="(width < 48rem) 45vw, 400px" />
               <span class="plate">
                 <Icon name="lucide:check" class="tick" aria-hidden="true" />
                 <span>{value}</span>
-                <span data-count />
+                <span data-count>{count}</span>
               </span>
             </label>
           ))}
@@ -88,7 +91,7 @@ const places = sorted(present(entries.map((e) => e.place)));
             <input type="checkbox" name="time" value={time} />
             <span class="dial" style={`--share:${DIAL[time]}`} aria-hidden="true" />
             <span>{t(`filter.${time}`)}</span>
-            <span data-count />
+            <span data-count>{count((e) => timeOf(e.minutes) === time)}</span>
           </label>
         ))
       }
@@ -101,7 +104,7 @@ const places = sorted(present(entries.map((e) => e.place)));
             <label class="choice">
               <input type="checkbox" name="label" value={label} />
               <span>{label}</span>
-              <span data-count />
+              <span data-count>{count((e) => e.tags.includes(label))}</span>
             </label>
           ))}
         </Facet>
@@ -122,7 +125,7 @@ const places = sorted(present(entries.map((e) => e.place)));
               <input type="checkbox" name="type" value={kind} />
               <Icon name={KIND_ICON[kind]} aria-hidden="true" />
               <span>{t(`kind.${kind}`)}</span>
-              <span data-count />
+              <span data-count>{count((e) => e.kind === kind)}</span>
             </label>
           ))
         }
@@ -133,7 +136,7 @@ const places = sorted(present(entries.map((e) => e.place)));
             <label class="choice">
               <input type="checkbox" name="year" value={year} />
               <span>{year}</span>
-              <span data-count />
+              <span data-count>{count((e) => String(e.year) === year)}</span>
             </label>
           ))
         }
@@ -145,7 +148,7 @@ const places = sorted(present(entries.map((e) => e.place)));
               <label class="choice">
                 <input type="checkbox" name="place" value={place} />
                 <span>{place}</span>
-                <span data-count />
+                <span data-count>{count((e) => e.place === place)}</span>
               </label>
             ))}
           </Facet>
@@ -182,7 +185,6 @@ const places = sorted(present(entries.map((e) => e.place)));
     const list = document.querySelector('[data-journal-list]');
     if (!form || !list || form.dataset.bound) return;
     form.dataset.bound = 'true';
-    form.hidden = false;
 
     const search = form.querySelector<HTMLInputElement>('[name="q"]')!;
     const boxes = [...form.querySelectorAll<HTMLInputElement>('[type="checkbox"]')];
@@ -282,8 +284,10 @@ const places = sorted(present(entries.map((e) => e.place)));
     font-size: var(--size-sm);
   }
 
-  .filters[hidden] {
-    display: none;
+  @media (scripting: none) {
+    .filters {
+      display: none;
+    }
   }
 
   .filters :global(svg) {
