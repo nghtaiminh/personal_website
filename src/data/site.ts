@@ -16,7 +16,6 @@ export const site = {
   name: 'Minh Nguyen',
   /** Shown to everyone. Empty hides it across the site. */
   email: '' as string,
-  url: 'https://minhnguyen.dev',
 
   location: {
     en: 'Ho Chi Minh City, Vietnam',

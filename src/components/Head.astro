@@ -36,7 +36,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
-  url: site.url,
+  url: Astro.site,
   ...(site.email && { email: `mailto:${site.email}` }),
   sameAs: site.socials.map((social) => social.url),
 };

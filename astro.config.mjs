@@ -8,11 +8,18 @@ import tailwindcss from '@tailwindcss/vite';
 
 import csp from './scripts/csp.mjs';
 
+/* Until there is a domain, the address is the one Cloudflare Pages gives the project:
+   <project>.pages.dev, without the label in front that names a single deployment. */
+const pagesHost = process.env.CF_PAGES_URL?.replace(/^https?:\/\/|\/.*$/g, '')
+  .split('.')
+  .slice(-3)
+  .join('.');
+
 export default defineConfig({
   // The default theme's comment grey is 3:1 on its own ground.
   markdown: { shikiConfig: { theme: 'github-dark-default' } },
   // Canonical URLs, the sitemap and OG tags are all built from this.
-  site: 'https://minhnguyen.dev',
+  site: pagesHost ? `https://${pagesHost}` : 'http://localhost:4321',
 
   output: 'static',
 

@@ -206,5 +206,5 @@ Two things bite here:
 
 ## Known stale
 
-- `PRODUCT.md` lists the domain as undecided. `minhnguyen.dev` is still a
-  placeholder and must agree between `astro.config.mjs` and `src/data/site.ts`.
+- There is no domain yet. `site` in `astro.config.mjs` follows the Cloudflare Pages
+  address; replace it there, and only there, once one is bought.
