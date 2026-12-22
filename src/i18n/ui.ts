@@ -16,16 +16,57 @@ export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
 
 const en = {
+  'nav.journal': 'Journal',
+  'home.intro': 'I write down what I learn about software and AI, and the places I go along the way.',
+  'home.role': 'Fullstack engineer',
+  'journal.description': 'A dated record of posts and notes, by day, month and year.',
+  'journal.views': 'Journal views',
+  'journal.day': 'Day',
+  'journal.month': 'Month',
+  'journal.year': 'Year',
+  'journal.years': 'All years',
+  'journal.list': 'List',
+  'journal.map': 'Map',
+  'map.places': 'Places ({n})',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
+  'map.all': 'Show every place',
+  'map.none': 'No entry has a place yet.',
+  'journal.entry': '{n} entry',
+  'journal.entries': '{n} entries',
+  'journal.more': '{n} more',
+  'journal.today': 'Today',
+  'journal.latest': 'Latest entries',
+  'journal.quietMonth': 'Nothing written this month.',
+  'journal.previous': 'Previous: {name}',
+  'journal.next': 'Next: {name}',
+  'kind.post': 'Post',
+  'kind.note': 'Note',
+  'kind.series': 'Series part',
+  'filter.title': 'Filter entries',
+  'filter.search': 'Search titles',
+  'filter.kind': 'Type',
+  'filter.topic': 'Topic',
+  'filter.label': 'Label',
+  'filter.time': 'Reading time',
+  'filter.year': 'Year',
+  'filter.place': 'Place',
+  'filter.short': 'Under 3 min',
+  'filter.medium': '3 to 7 min',
+  'filter.long': '8 min or more',
+  'filter.more': 'Type, year and place',
+  'filter.clear': 'Clear filters',
+  'filter.result': '{n} of {total} entries',
+  'filter.none': 'No entries match these filters.',
+  'lang.other': 'In Vietnamese',
+
   'nav.work': 'Projects',
-  'nav.writing': 'Writing',
   'nav.cv': 'CV',
   'nav.about': 'About',
   'nav.skipToContent': 'Skip to content',
   'nav.primary': 'Primary',
 
   'theme.toggle': 'Switch theme',
-  'theme.light': 'Light',
-  'theme.dark': 'Dark',
 
   'lang.switch': 'Đọc bằng tiếng Việt',
   'lang.none': 'No Vietnamese translation of this piece',
@@ -38,18 +79,15 @@ const en = {
   'work.viewStore': 'Chrome Web Store',
   'work.viewLive': 'Live',
 
-  'writing.title': 'Writing',
-  'writing.intro': 'Notes on the things above.',
-  'writing.series': 'Series',
   'writing.partOf': 'Part {n} of {total}',
   'writing.previous': 'Previous',
   'writing.next': 'Next',
   'writing.allParts': 'All parts',
   'writing.partCount': '{n} parts',
-  'writing.none': 'Nothing published yet.',
   'writing.minutes': '{n} min',
   'writing.contents': 'Contents',
-  'writing.backToIndex': 'All writing',
+  'writing.backToIndex': 'Journal',
+  'writing.by': 'Written by {name}',
   'writing.tags': 'Filed under',
   'writing.related': 'Related',
   'writing.feed': 'New pieces are on the feed',
@@ -68,10 +106,6 @@ const en = {
   'contact.intro': 'Working on something related, or just want to say hi? Email is best.',
   'contact.email': 'Email',
 
-  'home.featured': 'Selected work',
-  'home.recent': 'Recent writing',
-  'home.allWork': 'All work',
-  'home.allWriting': 'All writing',
 
   'status.shipped': 'Shipped',
   'status.refactoring': 'Refactoring',
@@ -89,16 +123,57 @@ const en = {
 export type UIKey = keyof typeof en;
 
 const vi: Record<UIKey, string> = {
+  'nav.journal': 'Nhật ký',
+  'home.intro': 'Tôi ghi lại những gì mình học về phần mềm và AI, cùng những nơi mình đi qua.',
+  'home.role': 'Kỹ sư fullstack',
+  'journal.description': 'Bài viết và ghi chú theo ngày, tháng và năm.',
+  'journal.views': 'Cách xem nhật ký',
+  'journal.day': 'Ngày',
+  'journal.month': 'Tháng',
+  'journal.year': 'Năm',
+  'journal.years': 'Các năm',
+  'journal.list': 'Danh sách',
+  'journal.map': 'Bản đồ',
+  'map.places': 'Địa điểm ({n})',
+  'map.zoomIn': 'Phóng to',
+  'map.zoomOut': 'Thu nhỏ',
+  'map.all': 'Xem mọi địa điểm',
+  'map.none': 'Chưa có bài nào gắn địa điểm.',
+  'journal.entry': '{n} bài',
+  'journal.entries': '{n} bài',
+  'journal.more': '{n} bài nữa',
+  'journal.today': 'Hôm nay',
+  'journal.latest': 'Bài mới nhất',
+  'journal.quietMonth': 'Tháng này chưa viết gì.',
+  'journal.previous': 'Trước: {name}',
+  'journal.next': 'Sau: {name}',
+  'kind.post': 'Bài viết',
+  'kind.note': 'Ghi chú',
+  'kind.series': 'Bài trong chuỗi',
+  'filter.title': 'Lọc bài',
+  'filter.search': 'Tìm theo tên',
+  'filter.kind': 'Loại',
+  'filter.topic': 'Chủ đề',
+  'filter.label': 'Nhãn',
+  'filter.time': 'Thời gian đọc',
+  'filter.year': 'Năm',
+  'filter.place': 'Địa điểm',
+  'filter.short': 'Dưới 3 phút',
+  'filter.medium': '3 đến 7 phút',
+  'filter.long': 'Từ 8 phút',
+  'filter.more': 'Loại, năm và địa điểm',
+  'filter.clear': 'Bỏ bộ lọc',
+  'filter.result': '{n} trên {total} bài',
+  'filter.none': 'Không có bài nào khớp bộ lọc.',
+  'lang.other': 'Tiếng Anh',
+
   'nav.work': 'Dự án',
-  'nav.writing': 'Bài viết',
   'nav.cv': 'Hồ sơ',
   'nav.about': 'Giới thiệu',
   'nav.skipToContent': 'Đến nội dung chính',
   'nav.primary': 'Điều hướng chính',
 
   'theme.toggle': 'Đổi giao diện',
-  'theme.light': 'Sáng',
-  'theme.dark': 'Tối',
 
   'lang.switch': 'Read in English',
   'lang.none': 'Chưa có bản tiếng Anh cho bài này',
@@ -111,18 +186,15 @@ const vi: Record<UIKey, string> = {
   'work.viewStore': 'Chrome Web Store',
   'work.viewLive': 'Xem trực tiếp',
 
-  'writing.title': 'Bài viết',
-  'writing.intro': 'Ghi chép về những dự án ở trên.',
-  'writing.series': 'Chuỗi bài',
   'writing.partOf': 'Phần {n} trên {total}',
   'writing.previous': 'Trước',
   'writing.next': 'Tiếp',
   'writing.allParts': 'Tất cả các phần',
   'writing.partCount': '{n} phần',
-  'writing.none': 'Chưa có bài nào.',
   'writing.minutes': '{n} phút',
   'writing.contents': 'Nội dung',
-  'writing.backToIndex': 'Tất cả bài viết',
+  'writing.backToIndex': 'Nhật ký',
+  'writing.by': '{name} viết',
   'writing.tags': 'Thuộc chủ đề',
   'writing.related': 'Liên quan',
   'writing.feed': 'Bài mới có trên nguồn cấp',
@@ -141,10 +213,6 @@ const vi: Record<UIKey, string> = {
   'contact.intro': 'Bạn đang làm điều gì liên quan, hay chỉ muốn chào một tiếng? Email là cách tốt nhất.',
   'contact.email': 'Email',
 
-  'home.featured': 'Dự án tiêu biểu',
-  'home.recent': 'Bài viết gần đây',
-  'home.allWork': 'Tất cả dự án',
-  'home.allWriting': 'Tất cả bài viết',
 
   'status.shipped': 'Đã phát hành',
   'status.refactoring': 'Đang tái cấu trúc',
@@ -183,11 +251,14 @@ export function useTranslations(lang: Lang) {
   };
 }
 
-/** Builds a path in the given language: localePath('/projects', 'vi') -> '/vi/projects'. */
+/**
+ * Builds a path in the given language: localePath('/projects', 'vi') -> '/vi/projects/'.
+ * Pages end in a slash, because the host redirects to that form and every link
+ * without it would cost a second request.
+ */
 export function localePath(path: string, lang: Lang): string {
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  if (lang === defaultLang) return clean;
-  return clean === '/' ? '/vi/' : `/vi${clean}`;
+  const served = /\/$|\.\w+$/.test(path) ? path : `${path}/`;
+  return lang === defaultLang ? served : `/${lang}${served}`;
 }
 
 /** The language a reader would switch to from here. */

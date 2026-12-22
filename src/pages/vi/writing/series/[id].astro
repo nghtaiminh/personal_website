@@ -1,0 +1,10 @@
+---
+import SeriesIndex from '../../../../components/pages/SeriesIndex.astro';
+import { seriesPaths } from '../../../../lib/content';
+
+export async function getStaticPaths() {
+  return seriesPaths('vi');
+}
+---
+
+<SeriesIndex {...Astro.props} />

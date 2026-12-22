@@ -1,15 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
-import HomeBody from '../../components/pages/HomeBody.astro';
-import { site } from '../../data/site';
-import { localePath } from '../../i18n/ui';
+import JournalPage from '../../components/journal/JournalPage.astro';
 ---
 
-<Base
-  title={`${site.name} — Frontend Engineer`}
-  description="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod."
-  translationHref={localePath('/', 'en')}
-  person
->
-  <HomeBody />
-</Base>
+<JournalPage view="month" home />

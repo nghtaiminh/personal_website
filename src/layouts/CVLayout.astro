@@ -30,9 +30,8 @@ const t = useTranslations(lang);
     />
   </head>
   <body class="min-h-dvh bg-surface text-ink antialiased">
-    {/* Screen only: a way back, and a hint about printing. */}
     <div
-      class="no-print mx-auto flex max-w-page items-center justify-between gap-md px-sm pt-sm"
+      class="no-print mx-auto flex max-w-post items-center justify-between gap-md px-sm pt-sm"
     >
       <IconLink href={localePath('/', lang)} icon="lucide:arrow-left" class="text-sm text-muted">
         {site.name}
@@ -40,11 +39,11 @@ const t = useTranslations(lang);
       <p class="text-sm text-subtle">{t('cv.print')}</p>
     </div>
 
-    <main class="mx-auto max-w-page px-sm py-lg">
+    <main class="mx-auto max-w-post px-sm py-lg">
       <slot />
     </main>
 
-    <div class="no-print mx-auto max-w-page px-sm pb-xl">
+    <div class="no-print mx-auto max-w-post px-sm pb-xl">
       <LangSwitch href={translationHref} />
     </div>
   </body>
@@ -87,7 +86,6 @@ const t = useTranslations(lang);
       text-decoration: none !important;
     }
 
-    /* Never split a job or section across a page break. */
     .cv-entry,
     .cv-section {
       break-inside: avoid;

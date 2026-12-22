@@ -1,0 +1,148 @@
+---
+// A month's painting across the top of a page, with the navigation and the
+// page's title on it. The slot adds a last line.
+import { Image } from 'astro:assets';
+import Container from './layout/Container.astro';
+import type { ImageMetadata } from 'astro';
+import { sceneFor } from '../data/scenes';
+
+interface Props {
+  /** 1–12. */
+  month: number;
+  title: string;
+  /** `p` when the page's own heading is further down. */
+  heading?: 'h1' | 'p';
+  line?: string;
+  /** An article's own picture, in place of the month's. */
+  cover?: ImageMetadata;
+  /** For titles of a sentence rather than a name. */
+  long?: boolean;
+  /** Entry id, so its picture and title arrive from the journal. */
+  entry?: string;
+}
+
+const { month, title, heading = 'h1', line, cover, long = false, entry } = Astro.props;
+const { image, focus } = cover ? { image: cover, focus: '50% 50%' } : sceneFor(month);
+const Title = heading;
+---
+
+{/* Named by style, because `transition:name` names an element even when given
+    undefined. The whole banner is named so the veil travels with the picture. */}
+<div
+  class="scene"
+  style={cover && entry ? `view-transition-name:cover-${entry}` : undefined}
+>
+  <Image
+    src={image}
+    alt=""
+    widths={[640, 1080, 1440, 1920]}
+    sizes="100vw"
+    format="avif"
+    quality={45}
+    loading="eager"
+    fetchpriority="high"
+    decoding="sync"
+    class="scene-art"
+    style={`object-position:${focus}`}
+  />
+  <Container class="scene-body">
+    <div class="intro-block">
+      <Title class:list={['name', long && 'long']} style={entry ? `view-transition-name:piece-${entry}` : undefined}>
+        {title}
+      </Title>
+      {line && <p class="line">{line}</p>}
+      <slot />
+    </div>
+  </Container>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    display: grid;
+    min-block-size: var(--scene-tall);
+    background-color: var(--scene-veil-solid);
+    color: var(--scene-text);
+    isolation: isolate;
+    /* Full strength behind the menu and across the words, so white text stays
+       readable on any picture. */
+    --menu-veil: linear-gradient(to bottom, var(--scene-veil) 3.5rem, transparent 8rem);
+    --words-end: calc(max(0px, (100vw - var(--width-page)) / 2) + 37rem);
+  }
+
+  .scene > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .scene :global(.scene-art) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      var(--menu-veil),
+      linear-gradient(
+        to right,
+        var(--scene-veil) var(--words-end),
+        transparent calc(var(--words-end) + 22rem)
+      );
+  }
+
+  .scene :global(.scene-body) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-block: 5rem calc(var(--sheet-overlap) + var(--space-sm));
+  }
+
+  .intro-block {
+    max-inline-size: 36rem;
+  }
+
+  .name {
+    font-size: var(--size-display);
+    font-weight: var(--weight-normal);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .name.long {
+    font-size: var(--size-4xl);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.15;
+    overflow-wrap: break-word;
+  }
+
+  .line {
+    margin-block-start: var(--space-sm);
+    font-size: var(--size-xl);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  /* The words span the whole picture here, so the veil lies under all of them,
+     and a clear band of painting is kept between them and the two-line menu. */
+  @media (width < 48rem) {
+    .scene::before {
+      background-image: linear-gradient(
+        to bottom,
+        var(--scene-veil) 5.25rem,
+        transparent 7.5rem 11.5rem,
+        var(--scene-veil) 14rem
+      );
+    }
+
+    .scene :global(.scene-body) {
+      padding-block-start: 14.25rem;
+    }
+  }
+</style>

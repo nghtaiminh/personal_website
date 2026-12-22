@@ -1,0 +1,120 @@
+---
+// Notes are shown in full, because they have no page of their own.
+import { render } from 'astro:content';
+import EntryRow from './EntryRow.astro';
+import Thumb from './Thumb.astro';
+import Prose from '../Prose.astro';
+import Fact from '../Fact.astro';
+import { KIND_ICON, labelPath, mapPath, type JournalEntry } from '../../lib/journal';
+import { toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+}
+
+const { entries } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const items = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Content: entry.kind === 'note' ? (await render(entry.source)).Content : null,
+  }))
+);
+---
+
+{
+  items.map(({ entry, Content }) =>
+    Content ? (
+      <article class="note" id={entry.id}>
+        <Thumb entry={entry} sizes="(width < 48rem) 96px, 176px" />
+        <div class="body" lang={entry.lang}>
+          {!entry.untitled && <h2>{entry.title}</h2>}
+          <Prose>
+            <Content />
+          </Prose>
+          <p class="facts" data-ui lang={lang}>
+            <Fact icon={KIND_ICON.note}>{t('kind.note')}</Fact>
+            {entry.place && (
+              <a href={mapPath(lang, entry.place)}>
+                <Fact icon="lucide:map-pin">{entry.place}</Fact>
+              </a>
+            )}
+            {entry.lang !== lang && <Fact icon="lucide:languages">{t('lang.other')}</Fact>}
+            {entry.tags.map((tag) => (
+              <a href={labelPath(lang, tag)}>
+                <Fact icon="lucide:tag">{tag}</Fact>
+              </a>
+            ))}
+          </p>
+        </div>
+      </article>
+    ) : (
+      <EntryRow entry={entry} morph lead />
+    )
+  )
+}
+
+<style>
+  .note {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+    padding-block: var(--space-lg);
+    border-block-end: var(--border-hairline) solid var(--border);
+    scroll-margin-block-start: var(--space-md);
+  }
+
+  .note > :global(.thumb) {
+    aspect-ratio: 16 / 10;
+  }
+
+  .body {
+    max-inline-size: 42rem;
+  }
+
+  h2 {
+    font-size: var(--size-lg);
+    margin-block-end: calc(-1 * var(--space-3xs));
+  }
+
+  .body > :global(.prose-tokens > :first-child) {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .body > :global(.prose-tokens) {
+    font-size: var(--size-md);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-sm);
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+  }
+
+  .facts a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-min);
+  }
+
+  .facts a:hover {
+    color: var(--accent);
+  }
+
+  @media (width < 48rem) {
+    .note {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .note > :global(.thumb) {
+      aspect-ratio: 1;
+    }
+  }
+</style>

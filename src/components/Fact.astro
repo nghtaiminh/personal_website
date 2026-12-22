@@ -1,0 +1,27 @@
+---
+// A short piece of metadata with the icon that names its kind.
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  icon: string;
+}
+
+const { icon } = Astro.props;
+---
+
+<span class="fact"><Icon name={icon} aria-hidden="true" /><span><slot /></span></span>
+
+<style>
+  .fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .fact > :global(svg) {
+    flex: none;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    color: var(--accent);
+  }
+</style>

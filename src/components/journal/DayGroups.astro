@@ -1,0 +1,46 @@
+---
+import EntryRow from './EntryRow.astro';
+import { dayName, groupByDay, journalPath, type JournalEntry } from '../../lib/journal';
+import { toLang } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+}
+
+const { entries } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+{
+  [...groupByDay(entries).values()].map((items) => (
+    <section class="day">
+      <h2>
+        <a href={journalPath(lang, items[0].year, items[0].month, items[0].day)}>
+          {dayName(items[0].date, lang, false)}
+        </a>
+      </h2>
+      {items.map((entry) => (
+        <EntryRow entry={entry} />
+      ))}
+    </section>
+  ))
+}
+
+<style>
+  .day + .day {
+    margin-block-start: var(--space-lg);
+  }
+
+  h2 {
+    font-family: var(--font-ui);
+    font-size: var(--size-sm);
+  }
+
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-min);
+    text-decoration: none;
+    color: var(--accent);
+  }
+</style>

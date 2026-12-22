@@ -1,0 +1,195 @@
+---
+import Thumb from './Thumb.astro';
+import {
+  entryCount,
+  inYear,
+  journalPath,
+  monthCounts,
+  monthName,
+  yearsOf,
+  type JournalEntry,
+} from '../../lib/journal';
+import { toLang } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+}
+
+const { entries } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+
+const years = yearsOf(entries).map((year) => ({
+  year,
+  items: inYear(entries, year),
+  counts: monthCounts(entries, year),
+}));
+/* One scale for every year, so a tall month means the same thing throughout. */
+const busiest = Math.max(1, ...years.flatMap(({ counts }) => counts));
+---
+
+{
+  years.map(({ year, items, counts }) => (
+    <section class="year">
+      <div class="head">
+        <h2>
+          <a href={journalPath(lang, year)} data-astro-prefetch>
+            {year}
+          </a>
+        </h2>
+        <p data-ui>{entryCount(items.length, lang)}</p>
+      </div>
+
+      <ol class="months" role="list">
+        {counts.map((count, i) => {
+          const body = (
+            <Fragment>
+              <span class="bar" style={`--share:${count / busiest}`}>
+                {count > 0 && <span class="count">{count}</span>}
+              </span>
+              <span class="month">{monthName(i + 1, lang, 'short')}</span>
+            </Fragment>
+          );
+          return (
+            <li>
+              {count > 0 ? (
+                <a
+                  href={journalPath(lang, year, i + 1)}
+                  aria-label={`${monthName(i + 1, lang)} ${year}, ${entryCount(count, lang)}`}
+                  data-astro-prefetch
+                >
+                  {body}
+                </a>
+              ) : (
+                <span class="quiet">{body}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <ul class="latest" role="list">
+        {items.slice(0, 3).map((entry) => (
+          <li>
+            <a href={entry.href} lang={entry.lang} data-astro-prefetch>
+              <Thumb entry={entry} sizes="64px" />
+              <span>{entry.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+<style>
+  .year {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-md) var(--space-lg);
+    align-items: end;
+    padding-block: var(--space-lg);
+    border-block-start: var(--border-hairline) solid var(--border);
+  }
+
+  .head {
+    align-self: start;
+  }
+
+  h2 {
+    font-size: var(--size-4xl);
+    font-weight: var(--weight-normal);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+  }
+
+  .head p {
+    color: var(--text-muted);
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+    font-family: var(--font-ui);
+    font-size: var(--size-2xs);
+    text-align: center;
+  }
+
+  .months :is(a, .quiet) {
+    display: grid;
+    grid-template-rows: 7rem auto;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+
+  .bar {
+    align-self: end;
+    block-size: calc(1.6rem + var(--share) * 5.4rem);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background-color: var(--accent);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .quiet .bar {
+    block-size: var(--border-thick);
+    background-color: var(--border-strong);
+  }
+
+  a:hover .bar {
+    background-color: var(--mark);
+  }
+
+  .count {
+    display: block;
+    padding-block-start: 0.2rem;
+    font-size: var(--size-sm);
+    font-weight: var(--weight-strong);
+    color: var(--accent-contrast);
+  }
+
+  .month {
+    padding-block-start: var(--space-3xs);
+  }
+
+  .latest {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .latest a {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-xs);
+    align-items: center;
+    font-size: var(--size-base);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .latest a:hover span {
+    color: var(--accent);
+  }
+
+  .latest :global(.thumb) {
+    aspect-ratio: 16 / 10;
+  }
+
+  @media (width < 64rem) {
+    .year {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .head {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+  }
+</style>

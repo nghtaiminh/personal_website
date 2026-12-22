@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="list">
+  {projects.map((project) => <ProjectCard project={project} />)}
+</div>
+
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-xl) var(--space-2xl);
+    padding: var(--space-lg);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (width < 48rem) {
+    .list {
+      padding: var(--space-sm);
+    }
+  }
+</style>

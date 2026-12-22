@@ -1,12 +1,8 @@
 /*
   Shared component classes.
 
-  Almost everything below is one object: the ROW — title and description left,
-  metadata right-aligned on a true column. Work, writing, series parts and CV
-  entries are all the same row with different content.
-
-  Hierarchy comes from alignment and weight, never size or colour. There are two
-  border weights: a hairline between rows, and a heavier rule under a heading.
+  The journal's own pieces are styled in src/components/journal/. What is here
+  is used by more than one page, or by markup written in MDX.
 */
 
 @layer components {
@@ -15,11 +11,9 @@
   /* A small interface label. Group headings and eyebrows. */
   .label {
     font-family: var(--font-ui);
-    font-size: var(--size-2xs);
+    font-size: var(--size-sm);
     font-weight: var(--weight-strong);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-subtle);
+    color: var(--text-muted);
   }
 
   /* Standfirst under a page or post title. Reading face, not interface. */
@@ -28,11 +22,6 @@
     font-size: var(--size-lg);
     line-height: var(--leading-snug);
     color: var(--text-muted);
-  }
-
-  .lede {
-    font-size: var(--size-xl);
-    line-height: var(--leading-snug);
   }
 
   /* ------------------------------------------------------------ links ---- */
@@ -87,9 +76,6 @@
     padding: var(--space-3xs) var(--space-2xs);
     border: var(--border-hairline) solid var(--border-control);
     border-radius: var(--radius-sm);
-    /* A worked surface rather than a flat fill: the grain sits under the
-       label at very low opacity, so the control reads as having a texture
-       without anything being visibly textured. */
     background-color: var(--surface-sunken);
     background-image: var(--grain);
     background-blend-mode: multiply;
@@ -115,26 +101,15 @@
 
   /* ------------------------------------------------------------ group ---- */
 
-  /*
-    A titled list. The solid rule under the heading is what makes the rows
-    beneath read as one set — it is the only heavy line in the system.
-  */
-  .group + .group {
-    margin-block-start: var(--section-gap);
-  }
-
   .group-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-sm);
     padding-block-end: var(--space-2xs);
-    border-block-end: var(--border-hairline) solid var(--border-strong);
+    border-block-end: var(--border-hairline) solid var(--border);
   }
 
-  /* A real count, right-aligned on the same column the dates land in. It says
-     how much there is before you scroll, and it is honest when the number is
-     small — which is the point of counting things at all. */
   .group-count {
     font-family: var(--font-ui);
     font-size: var(--size-2xs);
@@ -145,7 +120,7 @@
   /* ------------------------------------------------------------- row ----- */
 
   /*
-    The object this site is made of. Grid rather than flex, so the right column
+    Grid rather than flex, so the right column
     is a true edge down the page at every width.
   */
   .row {
@@ -159,10 +134,7 @@
     color: inherit;
   }
 
-  /*
-    The underline grows from the left rather than switching on. scaleX on a
-    pseudo-element keeps it on the compositor.
-  */
+  /* Drawn as a background, so it can grow from the left on hover. */
   .row-title {
     position: relative;
     display: inline;
@@ -177,21 +149,13 @@
       background-size var(--duration-base) var(--ease-out);
   }
 
-  /* A title placed directly in the row is a grid item, so it stretches to
-     fill the column unless told otherwise — which made the underline run far
-     past the words. */
-  .row > .row-title {
-    justify-self: start;
-  }
-
   a.row:hover .row-title,
   a.row:focus-visible .row-title {
     background-size: 100% 1px;
+    color: var(--accent);
   }
 
-  /* Rows that are just a destination — the CV, an address, a profile — take
-     colour on hover and nothing else. The drawn underline is for rows that
-     are a piece of writing. */
+  /* Colour on hover only, without the drawn underline. */
   .row--plain .row-title {
     background-image: none;
   }
@@ -220,11 +184,6 @@
     color: var(--text-muted);
   }
 
-  a.row:hover .row-title,
-  a.row:focus-visible .row-title {
-    color: var(--accent);
-  }
-
   /* Below the small breakpoint the metadata moves ABOVE the title, so the
      right column never orphans a lone date under a wrapped heading. */
   @media (width < 34rem) {
@@ -250,30 +209,18 @@
     white-space: nowrap;
   }
 
-  .badge--ok,
-  .badge--active,
-  .badge--idle {
-    color: var(--text-subtle);
-  }
-
   .badge--blocked {
     color: var(--error);
   }
 
-  /* Kept so existing markup does not break; draws nothing. */
-  .badge-dot {
-    display: none;
-  }
-
   /* ------------------------------------------------------------ panel ---- */
 
-  /* Rarely used now. A quiet block for the 404 and the contact note — no
-     fill, no shadow, one hairline. */
   .panel {
     display: flex;
     flex-direction: column;
     border: var(--border-hairline) solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
   }
 
   .panel-head {
@@ -290,31 +237,6 @@
     flex-direction: column;
     gap: var(--space-xs);
     padding: var(--space-sm);
-  }
-
-  /* ------------------------------------------------- legacy entry list --- */
-
-  /* The writing and home lists use .row now; these remain so any markup not
-     yet migrated still renders sanely. */
-  .entry-list > li + li {
-    border-block-start: var(--border-hairline) solid var(--border);
-  }
-
-  .entry {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    padding-block: var(--row-pad);
-    text-decoration: none;
-  }
-
-  .entry-title {
-    font-weight: var(--weight-strong);
-    color: var(--text);
-  }
-
-  .entry:hover .entry-title {
-    color: var(--accent);
   }
 
   /* ------------------------------------------------------- field rows ---- */
@@ -379,9 +301,8 @@
 
   .post > nav.toc {
     grid-column: 1;
-    /* `1 / -1` names the last EXPLICIT line, and these rows are all implicit,
-       so it collapsed to a single row — the rail's full height then inflated
-       row 1 and pushed the title down by however tall the contents was. */
+    /* These rows are implicit, so `1 / -1` would cover only the first and
+       stretch it to the rail's height. */
     grid-row: 1 / span 99;
     align-self: start;
     position: sticky;
@@ -391,4 +312,15 @@
     border: 0;
     text-align: start;
   }
+}
+
+/* Content that rises over the foot of a Scene, as the journal's sheet does.
+   Outside the layer so it beats the section's own top-margin utility. */
+.scene-overlap {
+  position: relative;
+  margin-block-start: calc(-1 * var(--sheet-overlap));
+}
+
+.post {
+  padding-block-start: var(--space-lg);
 }

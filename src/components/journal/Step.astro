@@ -1,0 +1,49 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  icon: string;
+  label: string;
+  /** Without one there is nowhere to go, and the arrow only holds its place. */
+  to?: { href: string; name: string };
+}
+
+const { icon, label, to } = Astro.props;
+---
+
+{
+  to ? (
+    <a href={to.href} class="step" aria-label={label} title={to.name} data-step data-astro-prefetch>
+      <Icon name={icon} aria-hidden="true" />
+    </a>
+  ) : (
+    <span class="step step--end" aria-hidden="true">
+      <Icon name={icon} />
+    </span>
+  )
+}
+
+<style>
+  .step {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-md);
+    block-size: var(--control-md);
+    border-radius: var(--radius-full);
+    color: var(--accent);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  a.step:hover {
+    background-color: var(--accent-subtle);
+  }
+
+  .step--end {
+    color: var(--border-strong);
+  }
+
+  .step > :global(svg) {
+    inline-size: var(--icon-lg);
+    block-size: var(--icon-lg);
+  }
+</style>

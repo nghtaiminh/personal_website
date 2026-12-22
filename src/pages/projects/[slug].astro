@@ -3,7 +3,7 @@
 import { getCollection, render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import { getTranslatedWorkSlugs, langFromId, slugFromId } from '../../lib/content';
-import { STATUS_TONE } from '../../lib/status';
+import { projectLinks } from '../../lib/links';
 import { localePath, useTranslations } from '../../i18n/ui';
 
 export async function getStaticPaths() {
@@ -35,16 +35,19 @@ const slug = slugFromId(entry.id);
 
 // Projects carry a live status because they are kept current; demos do not.
 const status =
-  'status' in entry.data
-    ? { label: t(`status.${entry.data.status}` as const), tone: STATUS_TONE[entry.data.status] }
-    : undefined;
+  'status' in entry.data ? t(`status.${entry.data.status}` as const) : undefined;
+
+const links = 'links' in entry.data ? projectLinks(entry.data.links, t) : [];
 ---
 
 <Article
   title={entry.data.title}
   description={entry.data.summary}
   status={status}
+  links={links}
   meta={entry.data.stack.join(' · ')}
+  backHref={localePath('/projects', 'en')}
+  backLabel={t('work.title')}
   translationHref={hasTranslation ? localePath(`/projects/${slug}`, 'vi') : null}
 >
   <Content />

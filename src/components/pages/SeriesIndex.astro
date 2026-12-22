@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Container from '../layout/Container.astro';
+import { Icon } from 'astro-icon/components';
+import { readingMinutes } from '../../lib/content';
+import { localeOf } from '../../lib/text';
+import { site } from '../../data/site';
+import { localePath, toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  parts: CollectionEntry<'series'>[];
+}
+
+const { parts } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const first = parts[0];
+const title = first.data.seriesTitle;
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat(localeOf(lang), {
+    year: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(date);
+---
+
+<Base
+  title={`${title} — ${site.name}`}
+  description={first.data.summary}
+  translationHref={null}
+>
+  <Container width="prose">
+    <p class="back" data-ui>
+      <a href={localePath('/', lang)} class="icon-link" data-astro-prefetch>
+        <Icon name="lucide:arrow-left" aria-hidden="true" />
+        {t('writing.backToIndex')}
+      </a>
+    </p>
+
+    <header class="mast">
+      <h1 class="mast-title">{title}</h1>
+      <p class="mast-line">{first.data.summary}</p>
+    </header>
+
+    <section class="group">
+      <div class="group-head">
+        <h2 class="label">{t('writing.allParts')}</h2>
+        <span class="group-count">{t('writing.partCount', { n: parts.length })}</span>
+      </div>
+
+      {
+        parts.map((part) => (
+          <a href={localePath(`/writing/${part.id}`, lang)} class="row" data-astro-prefetch>
+            <span>
+              <span class="row-title">
+                {part.data.part}. {part.data.title}
+              </span>
+              <span class="row-note">{part.data.summary}</span>
+            </span>
+            <span class="row-meta">
+              {formatDate(part.data.date)} · {t('writing.minutes', { n: readingMinutes(part.body) })}
+            </span>
+          </a>
+        ))
+      }
+    </section>
+  </Container>
+</Base>
+
+<style>
+  .back {
+    padding-block-start: var(--space-lg);
+    font-size: var(--size-2xs);
+  }
+
+  .mast {
+    padding-block: var(--space-md) var(--space-xl);
+  }
+
+  .mast-title {
+    font-size: var(--size-4xl);
+    font-weight: var(--weight-normal);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .mast-line {
+    margin-block-start: var(--space-2xs);
+    max-width: var(--measure-narrow);
+    font-size: var(--size-md);
+    line-height: var(--leading-read);
+    color: var(--text-muted);
+  }
+</style>

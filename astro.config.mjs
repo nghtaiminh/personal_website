@@ -6,8 +6,9 @@ import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 
-// https://astro.build/config
 export default defineConfig({
+  // The default theme's comment grey is 3:1 on its own ground.
+  markdown: { shikiConfig: { theme: 'github-dark-default' } },
   // Canonical URLs, the sitemap and OG tags are all built from this.
   site: 'https://minhnguyen.dev',
 
@@ -23,9 +24,15 @@ export default defineConfig({
     },
   },
 
+  // Posts live under /writing, but their index is the journal's list.
+  redirects: {
+    '/writing': '/journal/list/',
+    '/vi/writing': '/vi/journal/list/',
+  },
+
   // Astro's built-in `prefetch` is off on purpose: enabling it injects a
   // runtime into every page including /cv, which ships zero JS. Base.astro
-  // does hover prefetching instead. Links opt in with `data-astro-prefetch`.
+  // does its own prefetching instead. Links opt in with `data-astro-prefetch`.
 
   integrations: [
     mdx(),
@@ -34,7 +41,7 @@ export default defineConfig({
     // en/vi pair. Without them the /vi/ tree reads as duplicate content.
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', vi: 'vi' } },
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !/\/writing\/$/.test(page),
     }),
   ],
 

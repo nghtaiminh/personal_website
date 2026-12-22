@@ -1,0 +1,50 @@
+---
+// An entry's picture. Decorative: the title beside it always names the entry.
+import { Image } from 'astro:assets';
+import type { JournalEntry } from '../../lib/journal';
+
+interface Props {
+  entry: JournalEntry;
+  sizes: string;
+  /** Lets the picture travel into the article. One per entry per page. */
+  morph?: boolean;
+}
+
+const { entry, sizes, morph = false } = Astro.props;
+---
+
+<span
+  class="thumb"
+  style={morph && entry.kind !== 'note' ? `view-transition-name:cover-${entry.id}` : undefined}
+>
+  <Image
+    src={entry.thumb}
+    alt=""
+    widths={[160, 400, 800]}
+    sizes={entry.detail ? '480px' : sizes}
+    format="avif"
+    quality={45}
+    loading="lazy"
+    class={entry.detail && 'detail'}
+    style={entry.detail ? `transform-origin:${entry.detail}` : undefined}
+  />
+</span>
+
+<style>
+  .thumb {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-inset);
+  }
+
+  .thumb > :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .thumb > :global(.detail) {
+    scale: 2.6;
+  }
+</style>

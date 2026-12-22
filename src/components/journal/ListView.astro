@@ -1,0 +1,530 @@
+---
+// Without JavaScript the filters stay hidden and the full list still reads.
+import { Icon } from 'astro-icon/components';
+import EntryRow from './EntryRow.astro';
+import Facet from './Facet.astro';
+import Thumb from './Thumb.astro';
+import { KIND_ICON, type EntryKind, type JournalEntry } from '../../lib/journal';
+import { fold } from '../../lib/text';
+import { toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+}
+
+const { entries } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const timeOf = (minutes: number) => (minutes < 3 ? 'short' : minutes < 8 ? 'medium' : 'long');
+
+/** Only values that occur, so no choice leads nowhere by itself. */
+const present = (values: (string | undefined)[]) =>
+  [...new Set(values)].filter((value): value is string => Boolean(value));
+const sorted = (values: string[]) => values.sort((a, b) => a.localeCompare(b, lang));
+
+const topics = sorted(present(entries.map((e) => e.topic))).map((topic) => {
+  const own = entries.filter((entry) => entry.topic === topic);
+  return { value: topic, entry: own.find((entry) => !entry.detail) ?? own[0] };
+});
+
+/* How much of a small clock face each reading time fills. */
+const DIAL = { short: 0.2, medium: 0.5, long: 1 };
+const used = present(entries.map((e) => timeOf(e.minutes)));
+const times = (['short', 'medium', 'long'] as const).filter((time) => used.includes(time));
+
+const labels = sorted(present(entries.flatMap((e) => e.tags)));
+const kinds = present(entries.map((e) => e.kind)) as EntryKind[];
+const years = present(entries.map((e) => String(e.year)));
+const places = sorted(present(entries.map((e) => e.place)));
+---
+
+<form class="filters" data-journal-filters role="search" aria-label={t('filter.title')} hidden>
+  <div class="top">
+    <label class="search">
+      <Icon name="lucide:search" aria-hidden="true" />
+      <input
+        type="search"
+        name="q"
+        autocomplete="off"
+        aria-label={t('filter.search')}
+        placeholder={t('filter.search')}
+      />
+    </label>
+    <p class="result">
+      <span data-result data-template={t('filter.result')} role="status"></span>
+      <button type="reset" data-clear hidden>
+        <Icon name="lucide:x" aria-hidden="true" />
+        {t('filter.clear')}
+      </button>
+    </p>
+  </div>
+
+  {
+    topics.length > 0 && (
+      <Facet icon="lucide:shapes" title={t('filter.topic')}>
+        <div class="wall">
+          {topics.map(({ value, entry }) => (
+            <label class="picture">
+              <input type="checkbox" name="topic" value={value} />
+              <Thumb entry={entry} sizes="(width < 48rem) 45vw, 400px" />
+              <span class="plate">
+                <Icon name="lucide:check" class="tick" aria-hidden="true" />
+                <span>{value}</span>
+                <span data-count />
+              </span>
+            </label>
+          ))}
+        </div>
+      </Facet>
+    )
+  }
+
+  <div class="facets">
+    <Facet icon="lucide:clock" title={t('filter.time')}>
+      {
+        times.map((time) => (
+          <label class="choice">
+            <input type="checkbox" name="time" value={time} />
+            <span class="dial" style={`--share:${DIAL[time]}`} aria-hidden="true" />
+            <span>{t(`filter.${time}`)}</span>
+            <span data-count />
+          </label>
+        ))
+      }
+    </Facet>
+
+    {
+      labels.length > 0 && (
+        <Facet icon="lucide:tag" title={t('filter.label')}>
+          {labels.map((label) => (
+            <label class="choice">
+              <input type="checkbox" name="label" value={label} />
+              <span>{label}</span>
+              <span data-count />
+            </label>
+          ))}
+        </Facet>
+      )
+    }
+  </div>
+
+  <details data-more>
+    <summary>
+      <Icon name="lucide:sliders-horizontal" aria-hidden="true" />
+      {t('filter.more')}
+    </summary>
+    <div class="facets">
+      <Facet icon="lucide:library" title={t('filter.kind')}>
+        {
+          kinds.map((kind) => (
+            <label class="choice">
+              <input type="checkbox" name="type" value={kind} />
+              <Icon name={KIND_ICON[kind]} aria-hidden="true" />
+              <span>{t(`kind.${kind}`)}</span>
+              <span data-count />
+            </label>
+          ))
+        }
+      </Facet>
+      <Facet icon="lucide:calendar" title={t('filter.year')}>
+        {
+          years.map((year) => (
+            <label class="choice">
+              <input type="checkbox" name="year" value={year} />
+              <span>{year}</span>
+              <span data-count />
+            </label>
+          ))
+        }
+      </Facet>
+      {
+        places.length > 0 && (
+          <Facet icon="lucide:map-pin" title={t('filter.place')}>
+            {places.map((place) => (
+              <label class="choice">
+                <input type="checkbox" name="place" value={place} />
+                <span>{place}</span>
+                <span data-count />
+              </label>
+            ))}
+          </Facet>
+        )
+      }
+    </div>
+  </details>
+</form>
+
+<ol role="list" data-journal-list>
+  {
+    entries.map((entry) => (
+      <li
+        data-q={fold(entry.title)}
+        data-label={JSON.stringify(entry.tags)}
+        data-topic={JSON.stringify([entry.topic])}
+        data-time={JSON.stringify([timeOf(entry.minutes)])}
+        data-type={JSON.stringify([entry.kind])}
+        data-year={JSON.stringify([String(entry.year)])}
+        data-place={JSON.stringify([entry.place])}
+      >
+        <EntryRow entry={entry} dated morph />
+      </li>
+    ))
+  }
+</ol>
+<p class="none" data-none hidden>{t('filter.none')}</p>
+
+<script>
+  import { fold } from '../../lib/text';
+
+  function bindFilters() {
+    const form = document.querySelector<HTMLFormElement>('[data-journal-filters]');
+    const list = document.querySelector('[data-journal-list]');
+    if (!form || !list || form.dataset.bound) return;
+    form.dataset.bound = 'true';
+    form.hidden = false;
+
+    const search = form.querySelector<HTMLInputElement>('[name="q"]')!;
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('[type="checkbox"]')];
+    const groups = [...new Set(boxes.map((box) => box.name))];
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const clear = form.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const more = form.querySelector<HTMLDetailsElement>('[data-more]')!;
+    const none = document.querySelector<HTMLElement>('[data-none]')!;
+
+    const rows = ([...list.children] as HTMLElement[]).map((element) => ({
+      element,
+      title: element.dataset.q ?? '',
+      values: Object.fromEntries(
+        groups.map((name) => [name, JSON.parse(element.dataset[name] ?? '[]') as string[]])
+      ),
+    }));
+
+    /* Choices in one group widen the list; each further group narrows it. */
+    function apply() {
+      const query = fold(search.value.trim());
+      const picked = Object.fromEntries(
+        groups.map((name) => [
+          name,
+          boxes.filter((box) => box.name === name && box.checked).map((box) => box.value),
+        ])
+      );
+      const passes = (row: (typeof rows)[number], except?: string) =>
+        row.title.includes(query) &&
+        groups.every(
+          (name) =>
+            name === except ||
+            picked[name].length === 0 ||
+            picked[name].some((value) => row.values[name].includes(value))
+        );
+
+      let shown = 0;
+      for (const row of rows) {
+        const matches = passes(row);
+        row.element.hidden = !matches;
+        if (matches) shown += 1;
+      }
+
+      /* Each choice shows what it would add, given the other groups. */
+      for (const box of boxes) {
+        const count = rows.filter(
+          (row) => row.values[box.name].includes(box.value) && passes(row, box.name)
+        ).length;
+        box.disabled = count === 0 && !box.checked;
+        box.parentElement!.querySelector('[data-count]')!.textContent = String(count);
+      }
+
+      const params = new URLSearchParams();
+      if (search.value.trim()) params.set('q', search.value.trim());
+      for (const name of groups) for (const value of picked[name]) params.append(name, value);
+
+      result.textContent = (result.dataset.template ?? '')
+        .replace('{n}', String(shown))
+        .replace('{total}', String(rows.length));
+      clear.hidden = params.size === 0;
+      none.hidden = shown > 0;
+
+      const suffix = params.size > 0 ? `?${params}` : '';
+      /* Keeps the router's own state object, which it needs for Back. */
+      history.replaceState(history.state, '', `${location.pathname}${suffix}`);
+    }
+
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('q') ?? '';
+    for (const box of boxes) box.checked = params.getAll(box.name).includes(box.value);
+    more.open = Boolean(more.querySelector(':checked'));
+
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    /* The fields still hold their old values while `reset` is dispatched. */
+    form.addEventListener('reset', () =>
+      setTimeout(() => {
+        search.value = '';
+        for (const box of boxes) box.checked = false;
+        apply();
+        search.focus();
+      })
+    );
+    apply();
+  }
+
+  bindFilters();
+  document.addEventListener('astro:page-load', bindFilters);
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--space-md);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--border-hairline) solid var(--border);
+    font-family: var(--font-ui);
+    font-size: var(--size-sm);
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .filters :global(svg) {
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 16rem;
+    max-inline-size: 26rem;
+  }
+
+  .search > :global(svg) {
+    position: absolute;
+    inset-block-start: calc(50% - var(--icon-md) / 2);
+    inset-inline-start: var(--space-xs);
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  /* 16px, or iOS zooms the page when the field takes focus. */
+  .search input {
+    inline-size: 100%;
+    block-size: var(--control-lg);
+    padding-inline: 2.5rem var(--space-xs);
+    border: var(--border-hairline) solid var(--border-control);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-raised);
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .search input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  .search input:hover {
+    border-color: var(--accent);
+  }
+
+  .result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-muted);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-block-size: var(--tap-min);
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  summary > :global(svg) {
+    color: var(--accent);
+  }
+
+  .wall {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .picture {
+    position: relative;
+    display: grid;
+    block-size: 6rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    color: var(--scene-text);
+    cursor: pointer;
+  }
+
+  /* Covers its label, so it is the target and still takes the keyboard. */
+  input[type='checkbox'] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .picture > :global(.thumb) {
+    position: absolute;
+    inset: 0;
+    transition: filter var(--duration-slow) var(--ease-out);
+  }
+
+  .wall:has(:checked) .picture:not(:has(:checked)) > :global(.thumb) {
+    filter: grayscale(1);
+  }
+
+  .plate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    align-self: end;
+    padding: var(--space-2xs) var(--space-xs);
+    background-color: var(--scene-veil);
+    font-family: var(--font-body);
+    font-size: var(--size-md);
+  }
+
+  .plate [data-count] {
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-size: var(--size-sm);
+  }
+
+  .plate > :global(.tick) {
+    display: none;
+  }
+
+  .picture:has(:checked) .plate {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .picture:has(:checked) :global(.tick) {
+    display: block;
+  }
+
+  .facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-xl);
+  }
+
+  .choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-block-size: var(--control-md);
+    padding-inline: var(--space-xs);
+    border: var(--border-hairline) solid var(--border-strong);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .choice:hover {
+    background-color: var(--accent-subtle);
+  }
+
+  .choice [data-count] {
+    font-size: var(--size-xs);
+    color: var(--text-muted);
+  }
+
+  .choice:has(:checked) {
+    border-color: var(--accent);
+    background-color: var(--accent);
+  }
+
+  .choice:has(:checked),
+  .choice:has(:checked) [data-count] {
+    color: var(--accent-contrast);
+  }
+
+  .choice:has(:disabled),
+  .picture:has(:disabled) {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .choice:has(:focus-visible),
+  .picture:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dial {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius-full);
+    background-image: conic-gradient(currentColor calc(var(--share) * 1turn), transparent 0);
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-block-size: var(--tap-min);
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  details[open] summary {
+    margin-block-end: var(--space-xs);
+  }
+
+  .none {
+    padding-block: var(--space-lg);
+    color: var(--text-muted);
+  }
+
+  @media (width < 48rem) {
+    .filters {
+      gap: var(--space-sm);
+    }
+
+    .wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2xs);
+    }
+
+    .picture {
+      block-size: 5rem;
+    }
+
+    .plate {
+      font-size: var(--size-sm);
+    }
+  }
+</style>

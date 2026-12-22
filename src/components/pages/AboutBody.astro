@@ -1,29 +1,21 @@
 ---
-// About page body.
 import Container from '../layout/Container.astro';
+import Scene from '../Scene.astro';
 import Avatar from '../Avatar.astro';
 import Prose from '../Prose.astro';
 import Contact from '../Contact.astro';
 import { site } from '../../data/site';
-import { toLang, useTranslations } from '../../i18n/ui';
-
-const lang = toLang(Astro.currentLocale);
-const t = useTranslations(lang);
 ---
 
-<Container width="prose">
-  <header class="flex flex-wrap items-center gap-md">
-    <Avatar alt={site.name} />
-    <div>
-      <p class="label">{t('about.title')}</p>
-      <h1 class="mt-2xs text-2xl text-ink">{site.name}</h1>
-      <p class="mt-3xs text-lg text-muted">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </p>
-    </div>
-  </header>
+<Scene
+  month={9}
+  title={site.name}
+  line="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+/>
 
-  <div class="mt-lg">
+<Container width="page" class="about">
+  <Avatar alt={site.name} />
+  <div>
     <Prose>
       <p>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
@@ -37,7 +29,23 @@ const t = useTranslations(lang);
         proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
       </p>
     </Prose>
-  </div>
 
-  <Contact class="mt-lg" />
+    <Contact class="mt-lg" />
+  </div>
 </Container>
+
+<style>
+  :global(.about) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 44rem);
+    justify-content: start;
+    gap: var(--space-lg);
+    padding-block-start: var(--space-xl);
+  }
+
+  @media (width < 48rem) {
+    :global(.about) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

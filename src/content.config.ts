@@ -1,4 +1,4 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, type SchemaContext } from "astro:content";
 import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 import { buildCvEntries, cvSchema } from "./lib/cv";
@@ -6,16 +6,17 @@ import { buildCvEntries, cvSchema } from "./lib/cv";
 /*
   Collections and their schemas. An invalid field fails the build.
 
-  The four types differ in how they change over time:
+  The five types differ in how they change over time:
 
     projects  living   shows today's state
     posts     frozen   dated, never revised after publishing
     series    both     living index, frozen parts
+    notes     frozen   a few lines, read on the page of the day they belong to
     demos     living   small apps that are the artifact
 
   Language also differs. projects and demos are always bilingual, so language
-  comes from the folder and there is no field to forget. posts and series are
-  bilingual only when a translation is written, so they carry `lang` and
+  comes from the folder and there is no field to forget. posts, series and
+  notes are bilingual only when a translation is written, so they carry `lang` and
   `translationOf`.
 */
 
@@ -31,6 +32,12 @@ const LANGS = ["en", "vi"] as const;
 /* Ignores files starting with _, so folders can hold READMEs and drafts. */
 const mdxIn = (folder: string) =>
   glob({ base: `./src/content/${folder}`, pattern: "**/[^_]*.{md,mdx}" });
+
+const place = z.object({
+  name: z.string(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
 
 const projects = defineCollection({
   loader: mdxIn("projects"),
@@ -57,39 +64,58 @@ const projects = defineCollection({
   }),
 });
 
+/** Fields shared by everything that appears in the journal. */
+const dated = (image: SchemaContext["image"]) => ({
+  date: z.coerce.date(),
+  lang: z.enum(LANGS).default("en"),
+  /* Id of the entry this translates. Drives the language switcher. */
+  translationOf: z.string().optional(),
+  draft: z.boolean().default(false),
+  /* Calendar thumbnail and article banner. Falls back to the month's scene. */
+  cover: image().optional(),
+  place: place.optional(),
+});
+
 const posts = defineCollection({
   loader: mdxIn("posts"),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).nonempty(),
-    lang: z.enum(LANGS).default("en"),
-    /* Id of the post this translates. Drives the language switcher. */
-    translationOf: z.string().optional(),
-    draft: z.boolean().default(false),
-    /* The Writing index groups by this instead of by date. */
-    cluster: z.string(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      tags: z.array(z.string()).nonempty(),
+      /* The topic the journal's list filters by. */
+      cluster: z.string(),
+      ...dated(image),
+    }),
 });
 
 const series = defineCollection({
   loader: mdxIn("series"),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    /* seriesId + part generate prev/next and the parts list, so a reader who
-       lands on part 4 can see parts 1–3 exist. */
-    seriesId: z.string(),
-    seriesTitle: z.string(),
-    part: z.number().int().positive(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).nonempty(),
-    lang: z.enum(LANGS).default("en"),
-    translationOf: z.string().optional(),
-    draft: z.boolean().default(false),
-    cluster: z.string(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      /* seriesId + part generate prev/next and the parts list, so a reader who
+         lands on part 4 can see parts 1–3 exist. */
+      seriesId: z.string(),
+      seriesTitle: z.string(),
+      part: z.number().int().positive(),
+      tags: z.array(z.string()).nonempty(),
+      cluster: z.string(),
+      ...dated(image),
+    }),
+});
+
+const notes = defineCollection({
+  loader: mdxIn("notes"),
+  schema: ({ image }) =>
+    z.object({
+      /* Falls back to the opening words. */
+      title: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      cluster: z.string().optional(),
+      ...dated(image),
+    }),
 });
 
 const demos = defineCollection({
@@ -112,4 +138,4 @@ const cv = defineCollection({
   schema: cvSchema,
 });
 
-export const collections = { projects, posts, series, demos, cv };
+export const collections = { projects, posts, series, notes, demos, cv };

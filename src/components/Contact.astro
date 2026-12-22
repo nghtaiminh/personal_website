@@ -1,16 +1,6 @@
 ---
-/*
-  The one place on the site that asks for a reply.
-
-  A mailto and a short list of profiles — no form. A form on a static site
-  means routing mail through a third party, which is a privacy surface and an
-  outage waiting to happen, in exchange for saving a reader one click.
-
-  The address is written out rather than hidden behind "get in touch", because
-  someone deciding whether to contact you wants to see what they are committing
-  to. It is not obfuscated: obfuscation costs real readers more than it costs
-  scrapers.
-*/
+/* No form: on a static site it would route mail through a third party. The
+   address is left unobfuscated on purpose. */
 import { Icon } from 'astro-icon/components';
 import Panel from './Panel.astro';
 import { site } from '../data/site';
@@ -53,11 +43,7 @@ const t = useTranslations(toLang(Astro.currentLocale));
 </Panel>
 
 <style>
-  /* Set in the display face and sized up so the address reads as the point
-     of the sheet rather than a footnote. */
   .email {
-    font-family: var(--font-display);
-    font-variation-settings: 'wdth' 100, 'wght' 700;
     font-size: var(--size-lg);
     overflow-wrap: anywhere;
   }

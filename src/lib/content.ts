@@ -1,10 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/ui';
 
-// All content queries, so draft rules are applied in one place.
-
 /** Drafts show in dev, never in a build. */
-const isPublished = (entry: { data: { draft?: boolean } }) =>
+export const isPublished = (entry: { data: { draft?: boolean } }) =>
   import.meta.env.PROD ? entry.data.draft !== true : true;
 
 const byNewest = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
@@ -12,7 +10,7 @@ const byNewest = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
 
 /* ------------------------------------------------------------------ writing */
 
-export async function getPosts(lang: Lang): Promise<CollectionEntry<'posts'>[]> {
+async function getPosts(lang: Lang): Promise<CollectionEntry<'posts'>[]> {
   const posts = await getCollection('posts');
   return posts.filter(isPublished).filter((post) => post.data.lang === lang).sort(byNewest);
 }
@@ -31,19 +29,14 @@ export async function getSeries(seriesId: string, lang: Lang) {
   return parts.filter((part) => part.data.seriesId === seriesId);
 }
 
-/** Groups entries by topic cluster, largest group first. */
-export function groupByCluster<T extends { data: { cluster: string } }>(entries: T[]) {
-  const clusters = new Map<string, T[]>();
-
-  for (const entry of entries) {
-    const group = clusters.get(entry.data.cluster) ?? [];
-    group.push(entry);
-    clusters.set(entry.data.cluster, group);
-  }
-
-  return [...clusters.entries()]
-    .map(([cluster, items]) => ({ cluster, items }))
-    .sort((a, b) => b.items.length - a.items.length);
+/** One page per series, with its parts in order. */
+export async function seriesPaths(lang: Lang) {
+  const parts = await getSeriesParts(lang);
+  const ids = [...new Set(parts.map((part) => part.data.seriesId))];
+  return ids.map((id) => ({
+    params: { id },
+    props: { parts: parts.filter((part) => part.data.seriesId === id) },
+  }));
 }
 
 /* --------------------------------------------------------------------- work */
@@ -68,12 +61,6 @@ export async function getDemos(lang: Lang): Promise<CollectionEntry<'demos'>[]> 
   return demos.filter((demo) => langFromId(demo.id) === lang).sort(byOrder);
 }
 
-/** Flagship projects for the homepage. */
-export async function getFeaturedProjects(lang: Lang) {
-  const projects = await getProjects(lang);
-  return projects.filter((project) => project.data.featured);
-}
-
 /** Slugs that exist in `lang`. Used to decide if a language switch shows. */
 export async function getTranslatedWorkSlugs(lang: Lang): Promise<Set<string>> {
   const [projects, demos] = await Promise.all([getCollection('projects'), getCollection('demos')]);
@@ -84,13 +71,7 @@ export async function getTranslatedWorkSlugs(lang: Lang): Promise<Set<string>> {
   );
 }
 
-/**
- * Minutes to read, from the raw markdown body.
- *
- * Done here rather than with a markdown plugin because Astro 7 replaced remark,
- * so `remark-reading-time` does not apply. Frontmatter, imports, code fences and
- * JSX are stripped first — a code sample is not reading time.
- */
+/** Minutes to read, from the raw markdown body. Code samples do not count. */
 export function readingMinutes(body: string | undefined): number {
   if (!body) return 1;
 

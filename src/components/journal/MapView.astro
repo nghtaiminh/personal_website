@@ -1,0 +1,471 @@
+---
+// The list beside the map holds the same places, so the map is never the only way in.
+import { Icon } from 'astro-icon/components';
+import { Image, getImage } from 'astro:assets';
+import Thumb from './Thumb.astro';
+import Fact from '../Fact.astro';
+import coastline from '../../data/coastline.json';
+import { MAP_SCENE, sceneFor } from '../../data/scenes';
+import { entryCount, KIND_ICON, placesOf, shortDate, type JournalEntry } from '../../lib/journal';
+import { fitView, graticule, landPath, parseCoastline, viewBox } from '../../lib/map';
+import { toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+}
+
+const { entries } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const ASPECT = 8 / 5;
+const places = placesOf(entries);
+const box = viewBox(fitView(places, ASPECT), ASPECT);
+const land = landPath(parseCoastline(coastline.path), box, box.width / 450);
+const painting = await getImage({ src: sceneFor(MAP_SCENE).image, width: 1440, format: 'avif', quality: 45 });
+---
+
+{places.length === 0 && <p>{t('map.none')}</p>}
+{
+  places.length > 0 && (
+    <div class="map" data-map>
+      <div
+        class="stage"
+        data-stage
+        style={`--aspect:${ASPECT}`}
+        role="group"
+        aria-label={t('journal.map')}
+      >
+        <svg
+          viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <path id="land" data-land d={land} />
+            <clipPath id="land-clip">
+              <use href="#land" />
+            </clipPath>
+          </defs>
+          <path class="grid" d={graticule()} />
+          <use class="shoal shoal--far" href="#land" />
+          <use class="shoal shoal--near" href="#land" />
+          <g clip-path="url(#land-clip)">
+            <image href={painting.src} {...box} preserveAspectRatio="xMidYMid slice" />
+          </g>
+          <use class="coast" href="#land" />
+        </svg>
+
+        {places.map((place) => (
+          <a
+            href={`#${place.slug}`}
+            class="pin"
+            data-pin
+            data-x={place.x}
+            data-y={place.y}
+            style={`left:${((place.x - box.x) / box.width) * 100}%;top:${((place.y - box.y) / box.height) * 100}%`}
+          >
+            <span class="photo">
+              <Image src={place.entries[0].thumb} alt="" width={112} height={112} fit="cover" format="avif" quality={50} />
+            </span>
+            <span class="name">
+              {place.name}
+              <span data-more />
+            </span>
+          </a>
+        ))}
+
+        <div class="controls">
+          <button type="button" data-zoom="in" aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>
+            <Icon name="lucide:plus" aria-hidden="true" />
+          </button>
+          <button type="button" data-zoom="out" aria-label={t('map.zoomOut')} title={t('map.zoomOut')}>
+            <Icon name="lucide:minus" aria-hidden="true" />
+          </button>
+          <button type="button" data-zoom="all" aria-label={t('map.all')} title={t('map.all')}>
+            <Icon name="lucide:maximize" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <section class="places">
+        <h2>
+          <Icon name="lucide:map-pinned" aria-hidden="true" />
+          {t('map.places', { n: places.length })}
+        </h2>
+        {places.map((place) => (
+          <details name="place" id={place.slug}>
+            <summary>
+              <Icon name="lucide:map-pin" aria-hidden="true" />
+              <span class="place">{place.name}</span>
+              <span class="tally">{entryCount(place.entries.length, lang)}</span>
+              <Icon name="lucide:chevron-down" class="chevron" aria-hidden="true" />
+            </summary>
+            <ul>
+              {place.entries.map((entry) => (
+                <li>
+                  <a href={entry.href} class="entry" data-astro-prefetch>
+                    <Thumb entry={entry} sizes="80px" morph />
+                    <span>
+                      <span class="title" lang={entry.lang}>{entry.title}</span>
+                      <span class="facts">
+                        <Fact icon={KIND_ICON[entry.kind]}>{t(`kind.${entry.kind}`)}</Fact>
+                        <Fact icon="lucide:calendar">{shortDate(entry.date, lang)}</Fact>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+    </div>
+  )
+}
+
+<script>
+  import { bindMap } from '../../lib/map-client';
+  bindMap();
+</script>
+
+<style>
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-md);
+    align-items: start;
+  }
+
+  .stage {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--aspect);
+    border-radius: var(--radius-sm);
+    background-color: var(--map-sea);
+    isolation: isolate;
+    user-select: none;
+  }
+
+  .stage > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .stage > svg use,
+  .grid {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The outline is only defined once, so its stroke must not scale either. */
+  #land {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid {
+    stroke: var(--map-line);
+    stroke-width: 1;
+  }
+
+  .shoal--far {
+    stroke: var(--map-shoal-far);
+    stroke-width: 26;
+  }
+
+  .shoal--near {
+    stroke: var(--map-shoal-near);
+    stroke-width: 12;
+  }
+
+  .shoal {
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .stage[data-moving] .shoal {
+    display: none;
+  }
+
+  @starting-style {
+    .shoal {
+      opacity: 0;
+    }
+  }
+
+  .coast {
+    stroke: var(--map-coast);
+    stroke-width: 1;
+  }
+
+  @media (scripting: enabled) {
+    /* One finger sideways moves the map; up and down still scrolls the page. */
+    .stage {
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .stage[data-dragging] {
+      cursor: grabbing;
+    }
+  }
+
+  .pin {
+    position: absolute;
+    display: grid;
+    /* Fixed, so a long name spills evenly and leaves the photo on its spot. */
+    grid-template-columns: 3.25rem;
+    justify-items: center;
+    inline-size: 3.25rem;
+    margin-inline-start: -1.625rem;
+    /* The point under the photo sits on the place itself. */
+    margin-block-start: -3.75rem;
+    text-decoration: none;
+    -webkit-user-drag: none;
+  }
+
+  .pin[hidden] {
+    display: none;
+  }
+
+  .pin:hover,
+  .pin:focus-visible,
+  .pin[data-active] {
+    z-index: 1;
+  }
+
+  .photo {
+    position: relative;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    margin-block-end: 0.5rem;
+    border: 3px solid var(--surface-raised);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-md);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .photo::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-end: -0.5rem;
+    inset-inline-start: 50%;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline-start: -0.5rem;
+    rotate: 45deg;
+    background-color: var(--surface-raised);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .photo > :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .pin:hover .photo,
+  .pin[data-active] .photo {
+    border-color: var(--mark);
+  }
+
+  .pin:hover .photo::after,
+  .pin[data-active] .photo::after {
+    background-color: var(--mark);
+  }
+
+  .name {
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-raised);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--size-xs);
+    white-space: nowrap;
+  }
+
+  .name > span:not(:empty) {
+    margin-inline-start: 0.35em;
+    color: var(--mark);
+    font-weight: var(--weight-strong);
+  }
+
+  .controls {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: var(--space-xs);
+    inset-inline-end: var(--space-xs);
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (scripting: none) {
+    .controls {
+      display: none;
+    }
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-lg);
+    block-size: var(--control-lg);
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .controls button + button {
+    border-block-start: var(--border-hairline) solid var(--border);
+  }
+
+  .controls button:hover {
+    background-color: var(--accent-subtle);
+  }
+
+  .controls button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .controls button:disabled {
+    color: var(--border-strong);
+    background-color: transparent;
+    cursor: default;
+  }
+
+  .controls :global(svg) {
+    inline-size: var(--icon-lg);
+    block-size: var(--icon-lg);
+  }
+
+  .places h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding-block-end: var(--space-2xs);
+    font-family: var(--font-ui);
+    font-size: var(--size-sm);
+  }
+
+  .places h2 > :global(svg),
+  summary > :global(svg) {
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    color: var(--accent);
+  }
+
+  details {
+    border-block-start: var(--border-hairline) solid var(--border);
+    scroll-margin-block: var(--space-md);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-block-size: var(--control-lg);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .place {
+    flex: 1;
+    font-size: var(--size-lg);
+  }
+
+  summary:hover .place {
+    color: var(--accent);
+  }
+
+  details[open] > summary > :global(svg:first-child) {
+    color: var(--mark);
+  }
+
+  .tally {
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--size-xs);
+  }
+
+  summary > :global(.chevron) {
+    transition: rotate var(--duration-base) var(--ease-out);
+  }
+
+  details[open] > summary > :global(.chevron) {
+    rotate: 180deg;
+  }
+
+  .places ul {
+    padding-block-end: var(--space-xs);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--space-xs);
+    align-items: center;
+    padding-block: var(--space-2xs);
+    text-decoration: none;
+  }
+
+  .entry > :global(.thumb) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .title {
+    display: block;
+    line-height: var(--leading-snug);
+  }
+
+  .entry:hover .title {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--size-xs);
+  }
+
+  @media (width < 64rem) {
+    .map {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 48rem) and (scripting: enabled) {
+    .stage {
+      aspect-ratio: 1;
+    }
+
+    /* A square view has open sea above its pins, and none to spare below. */
+    .controls {
+      inset-block: var(--space-2xs) auto;
+      inset-inline-end: var(--space-2xs);
+      grid-auto-flow: column;
+    }
+
+    .controls button + button {
+      border-block-start: 0;
+      border-inline-start: var(--border-hairline) solid var(--border);
+    }
+  }
+</style>

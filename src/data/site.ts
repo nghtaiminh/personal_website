@@ -35,14 +35,13 @@ export const site = {
   // Cloudflare Web Analytics token. Empty disables the beacon.
   analyticsToken: '',
 
-  // Social card. Run `npm run og` after changing the name or headline.
-  ogImage: '/og.png',
-  ogHeadline: 'Browser extensions that get out of the way.',
+  // Shared social card. `npm run og` draws it from the August painting.
+  ogImage: '/og.jpg',
 
   // Must match --surface in tokens.css. A meta tag cannot read a CSS variable.
   themeColor: {
-    light: 'hsl(210 20% 98%)',
-    dark: 'hsl(213 24% 9%)',
+    light: 'hsl(204 38% 96%)',
+    dark: 'hsl(209 44% 8%)',
   },
 } as const;
 

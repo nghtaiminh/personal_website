@@ -2,7 +2,7 @@
 // Vietnamese version of /writing/[...slug].
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Article from '../../../layouts/Article.astro';
-import { getRelated, readingMinutes } from '../../../lib/content';
+import { getRelated, isPublished, readingMinutes } from '../../../lib/content';
 import SeriesNav from '../../../components/SeriesNav.astro';
 import { localePath } from '../../../i18n/ui';
 
@@ -11,9 +11,6 @@ type WritingEntry = CollectionEntry<'posts'> | CollectionEntry<'series'>;
 export async function getStaticPaths() {
   const [posts, series] = await Promise.all([getCollection('posts'), getCollection('series')]);
   const all: WritingEntry[] = [...posts, ...series];
-
-  const isPublished = (entry: WritingEntry) =>
-    import.meta.env.PROD ? entry.data.draft !== true : true;
 
   return all
     .filter(isPublished)
@@ -25,7 +22,6 @@ export async function getStaticPaths() {
     }));
 }
 
-// Props come from getStaticPaths above, so their types are inferred.
 const { entry, translationSlug } = Astro.props;
 const { Content, headings } = await render(entry);
 
@@ -49,14 +45,16 @@ const related = relatedPosts.map((post) => ({
   description={entry.data.summary}
   date={entry.data.date}
   translationHref={translationSlug ? localePath(`/writing/${translationSlug}`, 'en') : null}
+  cover={entry.data.cover}
+  place={entry.data.place?.name}
   minutes={readingMinutes(entry.body)}
   tags={entry.data.tags}
   headings={headings}
-  backHref={localePath('/writing', 'vi')}
+  backHref={localePath('/', 'vi')}
   related={related}
   feedHref={localePath('/rss.xml', 'vi')}
   translatable
-  transitionName={`piece-${entry.id}`}
+  entry={entry.id}
 >
   <Content />
 

@@ -1,0 +1,38 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  icon: string;
+  title: string;
+}
+
+const { icon, title } = Astro.props;
+---
+
+<fieldset>
+  <legend>
+    <Icon name={icon} aria-hidden="true" />
+    {title}
+  </legend>
+  <div class="choices"><slot /></div>
+</fieldset>
+
+<style>
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-block-end: var(--space-2xs);
+    color: var(--text-muted);
+  }
+
+  legend > :global(svg) {
+    color: var(--accent);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+</style>

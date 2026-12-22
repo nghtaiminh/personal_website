@@ -1,0 +1,427 @@
+---
+import Thumb from './Thumb.astro';
+import DayGroups from './DayGroups.astro';
+import {
+  entryCount,
+  inMonth,
+  journalPath,
+  monthCounts,
+  monthName,
+  type JournalEntry,
+} from '../../lib/journal';
+import { localeOf, pad } from '../../lib/text';
+import { toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  entries: JournalEntry[];
+  year: number;
+  month: number;
+}
+
+const MAX_PER_DAY = 3;
+
+const { entries, year, month } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const monthEntries = inMonth(entries, year, month);
+const counts = monthCounts(entries, year);
+
+const weekdays = Array.from({ length: 7 }, (_, i) => {
+  const date = new Date(Date.UTC(2024, 0, i + 1));
+  const name = (weekday: 'long' | 'short') =>
+    new Intl.DateTimeFormat(localeOf(lang), { weekday, timeZone: 'UTC' }).format(date);
+  return { long: name('long'), short: name('short') };
+});
+
+const offset = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+const cells = Array.from({ length: Math.ceil((offset + length) / 7) * 7 }, (_, i) => {
+  const day = i - offset + 1;
+  return day >= 1 && day <= length ? day : null;
+});
+const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+const onDay = (day: number) => monthEntries.filter((entry) => entry.day === day);
+const isoDate = (day: number) => `${year}-${pad(month)}-${pad(day)}`;
+---
+
+<ol class="strip" role="list" data-keep-scroll>
+  {
+    counts.map((count, i) => (
+      <li>
+        <a
+          href={journalPath(lang, year, i + 1)}
+          class:list={[count === 0 && 'quiet']}
+          aria-label={`${monthName(i + 1, lang)}, ${entryCount(count, lang)}`}
+          aria-current={i + 1 === month ? 'date' : undefined}
+          data-astro-prefetch
+        >
+          <span class="strip-count">{count}</span>
+          <span>{monthName(i + 1, lang, 'short')}</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<table class="month">
+  <caption class="sr-only">{monthName(month, lang)} {year}</caption>
+  <thead>
+    <tr>
+      {
+        weekdays.map((name) => (
+          <th scope="col" abbr={name.long}>
+            {name.short}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody>
+    {
+      weeks.map((week) => (
+        <tr>
+          {week.map((day) => {
+            if (!day) return <td class="outside" />;
+            const items = onDay(day);
+            if (items.length === 0) {
+              return (
+                <td data-date={isoDate(day)}>
+                  <span class="number">{day}</span>
+                </td>
+              );
+            }
+            const href = journalPath(lang, year, month, day);
+            const rest = items.length - MAX_PER_DAY;
+            return (
+              <td class="written" data-date={isoDate(day)}>
+                <a
+                  href={href}
+                  class="number"
+                  aria-label={`${day} ${monthName(month, lang)}, ${entryCount(items.length, lang)}`}
+                  data-astro-prefetch
+                >
+                  {day}
+                </a>
+                {items.length > 1 && (
+                  <span class="tally" aria-hidden="true">
+                    {items.length}
+                  </span>
+                )}
+                <ul role="list">
+                  {items.slice(0, MAX_PER_DAY).map((entry, i) => (
+                    <li class:list={[i === 0 && 'lead']}>
+                      <a href={entry.href} lang={entry.lang} data-astro-prefetch>
+                        <Thumb
+                          entry={entry}
+                          sizes={i === 0 ? '(width < 48rem) 14vw, 170px' : '24px'}
+                          morph
+                        />
+                        <span class="name">{entry.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {rest > 0 && (
+                  <a href={href} class="more">
+                    +{t('journal.more', { n: rest })}
+                  </a>
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+{monthEntries.length === 0 && <p class="empty">{t('journal.quietMonth')}</p>}
+
+{/* Titles do not fit a seventh of a phone, so there they are listed below. */}
+<div class="agenda">
+  <DayGroups entries={monthEntries} />
+</div>
+
+<style>
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    margin-block-end: var(--space-md);
+    border-block: var(--border-hairline) solid var(--border);
+    font-family: var(--font-ui);
+    font-size: var(--size-2xs);
+    text-align: center;
+  }
+
+  .strip a {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--space-2xs);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+
+  .strip-count {
+    font-size: var(--size-md);
+    font-weight: var(--weight-strong);
+    color: var(--text);
+  }
+
+  .strip .quiet .strip-count {
+    font-weight: var(--weight-normal);
+    color: var(--text-subtle);
+  }
+
+  .strip a:hover {
+    background-color: var(--accent-subtle);
+  }
+
+  .strip a[aria-current],
+  .strip a[aria-current] .strip-count {
+    color: var(--mark);
+  }
+
+  .strip a[aria-current] {
+    box-shadow: inset 0 calc(-1 * var(--border-thick)) 0 0 var(--mark);
+  }
+
+  .month {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+  }
+
+  .month th {
+    padding: 0 var(--space-2xs) var(--space-2xs);
+    font-size: var(--size-2xs);
+    font-weight: var(--weight-normal);
+    text-align: start;
+    color: var(--text-muted);
+  }
+
+  .month td {
+    position: relative;
+    block-size: 3.5rem;
+    padding: var(--space-3xs);
+    border: var(--border-hairline) solid var(--border);
+    vertical-align: top;
+  }
+
+  .month td.outside {
+    background-color: var(--surface);
+  }
+
+  .month td.written {
+    background-color: var(--accent-wash);
+  }
+
+  .number {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.75rem;
+    block-size: 1.75rem;
+    font-size: var(--size-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  a.number {
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    font-weight: var(--weight-strong);
+    color: var(--accent-contrast);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  a.number:hover {
+    background-color: var(--mark);
+  }
+
+  .month td[data-today] {
+    box-shadow: inset 0 0 0 var(--border-thick) var(--mark);
+  }
+
+  .month td[data-today]::after {
+    content: attr(data-today);
+    position: absolute;
+    inset-block-start: 0.45rem;
+    inset-inline-end: var(--space-2xs);
+    font-size: var(--size-xs);
+    font-weight: var(--weight-strong);
+    color: var(--mark);
+  }
+
+  .month td[data-today] .number {
+    border-radius: var(--radius-full);
+    background-color: var(--mark);
+    font-weight: var(--weight-strong);
+    color: var(--accent-contrast);
+  }
+
+  .tally {
+    display: none;
+  }
+
+  .month ul {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .month li a {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.4rem;
+    align-items: center;
+    min-block-size: var(--tap-min);
+    text-decoration: none;
+  }
+
+  .month li :global(.thumb) {
+    aspect-ratio: 1;
+  }
+
+  .month .lead a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs);
+  }
+
+  .month .lead :global(.thumb) {
+    block-size: 4.75rem;
+    aspect-ratio: auto;
+  }
+
+  .name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    font-size: var(--size-xs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .lead .name {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-family: var(--font-body);
+    font-size: var(--size-base);
+    line-height: 1.25;
+  }
+
+  .month li a:hover .name {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-min);
+    font-size: var(--size-xs);
+    color: var(--accent);
+  }
+
+  .empty {
+    padding-block: var(--space-md);
+    color: var(--text-muted);
+  }
+
+  .agenda {
+    display: none;
+  }
+
+  @media (width < 48rem) {
+    .strip {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .month th {
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    .month td {
+      block-size: 3.25rem;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .month td.written {
+      overflow: hidden;
+    }
+
+    .month td[data-today]::after {
+      content: none;
+    }
+
+    /* The day fills its square: picture behind, number in front, one target. */
+    a.number {
+      position: absolute;
+      inset: 0;
+      z-index: var(--z-raised);
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: 0;
+      background-color: var(--scene-veil-soft);
+      font-size: var(--size-md);
+      color: var(--scene-text);
+    }
+
+    .tally {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      z-index: calc(var(--z-raised) + 1);
+      display: grid;
+      place-items: center;
+      min-inline-size: 0.95rem;
+      block-size: 0.95rem;
+      background-color: var(--surface-raised);
+      font-size: 0.6875rem;
+      font-weight: var(--weight-strong);
+      pointer-events: none;
+    }
+
+    .month ul {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+
+    .month .lead,
+    .month .lead a {
+      block-size: 100%;
+    }
+
+    .month .lead :global(.thumb) {
+      block-size: 100%;
+      border-radius: 0;
+    }
+
+    .month li:not(.lead),
+    .month .name,
+    .more {
+      display: none;
+    }
+
+    .month li a {
+      visibility: hidden;
+    }
+
+    .month li a :global(.thumb) {
+      visibility: visible;
+    }
+
+    .agenda {
+      display: block;
+      margin-block-start: var(--space-lg);
+    }
+  }
+</style>

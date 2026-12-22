@@ -3,17 +3,13 @@
 // series part, a blocked route — never decoration.
 //
 // Styles live in styles/components.css as .badge / .badge--*.
-import type { Tone } from '../lib/status';
-
 interface Props {
-  tone?: Tone;
-  class?: string;
+  tone?: 'blocked';
 }
 
-const { tone = 'idle', class: className }: Props = Astro.props;
+const { tone } = Astro.props;
 ---
 
-<span class:list={['badge', `badge--${tone}`, className]}>
-  <span class="badge-dot" aria-hidden="true"></span>
+<span class:list={['badge', tone && `badge--${tone}`]}>
   <slot />
 </span>

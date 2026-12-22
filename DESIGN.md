@@ -1,49 +1,100 @@
 # Design
 
-**No visual system is committed.** The site is running on a deliberately
-undesigned neutral base while a direction is chosen.
+**Painted year.** A calm painting opens every main page and changes with the
+month. White sheets rest on it and carry the journal. The paintings bring the
+colour; the interface stays pale, blue and quiet around them.
 
-This file is short on purpose. A style reference that describes a look which is
-not in the code is worse than no reference at all — it sends the next person,
-or the next session, to build against something that no longer exists.
+The brief: artistic, calm, personal, and easy to use. Two things would make it
+wrong: looking plain or generic, and feeling like an app.
 
-## What is in the code right now
+## Where it lives
 
 | File | Holds |
 |---|---|
-| `src/styles/tokens.css` | Neutral values — greys, one link blue, a linear scale |
-| `src/styles/components.css` | Structural minimums only: layout, no character |
-| `src/components/layout/` | `Container`, `Section`, `PageHeader`, `Grid`, `Stack` |
+| `src/styles/tokens.css` | Every colour, size, space and duration, for light, dark and print |
+| `src/data/scenes.ts` | Twelve paintings, their crop and their credit |
+| `src/components/Scene.astro` | The painting, the veil over it, and the page title |
+| `src/components/journal/` | The six journal views and their toolbar |
 
-Token *names* are stable and are the seam a new direction lands on. Nothing
-outside `tokens.css` defines a colour, size, or z-index, so committing a
-direction means rewriting values, not hunting through components.
+## Colour
 
-**Be Vietnam Pro** is the only shipped face. It is not a style choice: correct
-Vietnamese diacritics are a hard requirement in `PRODUCT.md`, and this face is
-drawn for them.
+| Role | Token | Use |
+|---|---|---|
+| Overcast sky | `--surface` | Page ground |
+| Sheet | `--surface-raised` | Calendar, cards, fields |
+| Deep water | `--text` | Ink |
+| Sea | `--accent` | Links, days with entries, anything you can act on |
+| Sunlit cliff | `--mark` | Where you are, and what the pointer is on. Nothing else |
+| Veil | `--scene-veil` | Between a painting and white text |
 
-## Constraints any direction must satisfy
+Dark is the same water at night: deep blue, never black.
 
-Carried over from `PRODUCT.md` and unaffected by how the site looks:
+White text on a painting always has the veil behind it. The veil is dark enough
+to pass 4.5:1 over a pure white picture, so any image can be dropped in. On a
+phone a clear band of painting is kept between the menu and the title.
 
-- Bilingual en / vi, with real Vietnamese diacritic rendering
-- `/cv` ships zero JavaScript and prints to one clean column
-- No PDF committed; the print stylesheet produces it
-- Writing stays unlinked until three finished English posts exist
-- Navigation is exactly four items
-- Contact is `mailto`, never a form
-- LCP < 2.0s, CLS < 0.05, < 50KB JS on content pages
-- All text clears WCAG AA in both themes; tap targets ≥ 24px
+## Type
 
-## Two directions already spent
+**Literata** for names, titles and reading. Regular weight at large sizes; it gets
+its presence from scale. **Be Vietnam Pro** for the interface: navigation,
+counts, dates, filters. Both ship a real Vietnamese subset.
 
-Archived, not deleted. Do not re-derive either.
+## Layout
+
+- Two widths: 84rem for the journal and projects, 44–52rem for articles and the CV.
+- The sheet rises 3rem over the foot of the painting.
+- An article opens with its own cover, or its month's painting, and the title on
+  it. Projects share one sheet; they are not boxed cards.
+- An entry without a cover shows an enlarged detail of its month's painting,
+  picked from a fixed grid so neighbours look different.
+- On a day, posts lead with a large picture and title; notes sit smaller below.
+- In the month view a week without entries stays short, so the page is mostly
+  made of days something was written.
+- On a phone a day is a small picture with its number, and titles are listed
+  under the calendar.
+
+## Counts
+
+Every period shows how much it holds, including zero. All years share one bar
+scale, so a tall month means the same thing throughout.
+
+## Motion
+
+Between journal pages the menu, banner and toolbar hold still. Only the sheet's
+contents fade, and the painting crossfades when the month changes, once the next
+one has loaded. The step arrows sit ahead of the title so they never shift.
+
+One authored moment: an entry's picture travels from the calendar into the
+article. Everything else is feedback on hover and focus.
+
+## Icons
+
+Lucide, one meaning each, in the accent colour beside muted text. Every fact has
+one: date, kind, reading time, topic, place, label. `Fact.astro` sets them, and
+`KIND_ICON` in `lib/journal.ts` names the kinds.
+
+## List filters
+
+Topics are pictures on a wall; choosing one drains the colour from the rest.
+Reading time is a small clock face, filled by length. Labels, type, year and
+place are pills. Every choice carries its live count, and one that would lead
+nowhere is dimmed.
+
+## Map
+
+An old sea chart whose land is a window onto June's painting, chosen because it
+has no horizon. The sea pales towards the coast. There are no borders and no
+country names; the pins, which are the entries' own pictures, say where things
+are. Pins too close to tell apart share one until the map is nearer. The list
+beside it holds the same places, so nothing depends on using the map.
+
+## Directions already spent
+
+Do not re-derive these.
 
 | Direction | Why it ended |
 |---|---|
-| **Instrument** — cool graphite, hairline borders, amber signal, mono for metadata | Handsome and well-argued, but read as having nobody behind it. Scored 21/32. Full spec at `.impeccable/removed/DESIGN.instrument.md` |
-| **Cut** — layered papercut, unmixed colour, depth only from overlap | Too decorative for the subject. The form was wrong for the content regardless of execution. Code at `.impeccable/removed/cut-world/` |
-
-The brief as it stands: **writing-led, simple with sophisticated touches,
-quietly excellent, not decorative.**
+| **Instrument**: cool graphite, amber signal, mono metadata | Read as having nobody behind it. Spec in `.impeccable/removed/DESIGN.instrument.md` |
+| **Cut**: layered papercut, unmixed colour | Too decorative for the subject. Code in `.impeccable/removed/cut-world/` |
+| **Index**: a ruled list of rows, no pictures | Plain, and gave the journal no centre |
+| Tide almanac, numeral poster, tabbed board, lit house, folded sheet | Rejected as sketches: graphic, not artistic |

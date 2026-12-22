@@ -1,33 +1,31 @@
 /*
-  DESIGN SYSTEM — "Index"
+  DESIGN SYSTEM — "Painted year"
 
-  Every design decision is a variable here. Components use tokens; they never
-  write a raw colour, size or z-index. Themes change values, never names, so
-  dark and print are short blocks at the end rather than second stylesheets.
+  Components never write a raw colour. Themes change values, never names, so
+  dark and print are short blocks at the end.
 
   Vietnamese has its own type tokens, not one compromise value: stacked tone
   marks sit above the ascender and below the baseline, so it needs more leading
   and slightly more size. :lang(vi) in global.css applies them.
 
   Sections:
-    1. Type          6. Sizing (controls, icons)
-    2. Spacing       7. Borders
-    3. Layout        8. Elevation
-    4. Breakpoints   9. Motion
-    5. Colour       10. State
+    1. Type          5. Sizing (controls, icons)
+    2. Spacing       6. Borders
+    3. Layout        7. Elevation
+    4. Colour        8. Motion
+                     9. State
 */
 
 :root {
   /* -- 1. Type ------------------------------------------------------------ */
 
   /* Reading. Everything a visitor came here to read is set in this. */
-  --font-body: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-body: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
   /* Interface. Nav, labels, dates, metadata, the right-hand column. */
-  --font-ui: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', ui-sans-serif, system-ui, sans-serif;
   /* Code, and only code. A system stack, so no webfont ships for it. */
   --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Menlo, monospace;
 
-  /* A quiet scale — hierarchy comes from alignment, not size. */
   --size-2xs: 0.75rem;
   --size-xs: 0.8125rem;
   --size-sm: 0.875rem;
@@ -35,9 +33,10 @@
   --size-md: 1.0625rem;
   --size-lg: 1.1875rem;
   --size-xl: 1.375rem;
-  --size-2xl: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem);
   --size-3xl: clamp(1.75rem, 1.55rem + 1vw, 2.25rem);
-  --size-4xl: clamp(2rem, 1.7rem + 1.5vw, 2.75rem);
+  --size-4xl: clamp(2.25rem, 1.8rem + 1.9vw, 3.25rem);
+  /* The name over the painting. */
+  --size-display: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem);
 
   /*
     Reading size and column width scale together, so the line holds roughly the
@@ -50,21 +49,15 @@
   --size-read-vi: clamp(1.15625rem, 1.03rem + 0.22vw, 1.34375rem);
 
   --weight-normal: 400;
-  --weight-medium: 500;
   --weight-strong: 600;
 
-  --leading-none: 1;
   --leading-tight: 1.22;
   --leading-snug: 1.4;
   --leading-normal: 1.6;
-  /* Long-form. The vi value is the point — see the note at the top. */
   --leading-read: 1.68;
   --leading-read-vi: 1.9;
 
-  --tracking-tighter: -0.022em;
   --tracking-tight: -0.012em;
-  --tracking-normal: 0em;
-  --tracking-wide: 0.02em;
   --tracking-label: 0.055em;
 
   /* -- 2. Spacing --------------------------------------------------------- */
@@ -77,117 +70,76 @@
   --space-lg: 2.25rem;
   --space-xl: 3.25rem;
   --space-2xl: 4.5rem;
-  --space-3xl: 7rem;
 
-  /* Vertical padding inside a row. The row is this site's unit of rhythm. */
   --row-pad: 1.05rem;
 
   /* -- 3. Layout ---------------------------------------------------------- */
 
-  /*
-    ONE content width for the whole site. A post and the index share it, so
-    moving between them never looks like the page changed size.
-
-    The container is the ONLY thing that sets content width. Prose does not
-    cap itself with --measure, so a post and the index are the same width by
-    construction rather than because two numbers happen to agree.
-
-    --measure survives for the few places that genuinely want a short line
-    (a standfirst, a row note); it no longer governs post bodies.
-  */
-  --measure: 84ch;
+  --measure: 70ch;
   --measure-narrow: 54ch;
 
-  /* Grows with --size-read above. Same value for both surfaces so moving
-     between the index and a post never changes the page's edges. */
   /*
     The reading column. Includes the side gutters, so the text lands ~4rem
     narrower than the number here.
   */
   --width-prose: clamp(44rem, 30rem + 16vw, 52rem);
-  --width-page: var(--width-prose);
+  --width-page: 84rem;
 
-  /* The contents rail, and the full frame a post occupies once the rail sits
-     beside it. The frame is symmetric — rail, text, and an equal empty column
-     on the right — so the text stays dead centre instead of being pushed
-     right by the rail. */
+  /* Rail, text, and an equal empty column on the right, so the text stays centred. */
   --width-rail: 13rem;
   --width-frame: 82rem;
-  --width-wide: 72rem; /* rare, full bleed */
+  --width-wide: 72rem;
 
-  /* Nothing breaks out. Every figure, diagram and code block sits flush to
-     the text edge, so the column has two true edges all the way down. Media
-     that needs inspecting expands on demand instead of being permanently
-     wider than the words around it. */
+  /* The sheet below a painting rises over its foot by --sheet-overlap. */
+  --scene-tall: clamp(20rem, 38svh, 25rem);
+  --sheet-overlap: 3rem;
 
   --gutter: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);
   --section-gap: clamp(2rem, 1.6rem + 1.8vw, 3.25rem);
-  --header-gap: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  --grid-gap: var(--space-md);
 
-  /* -- 4. Breakpoints ----------------------------------------------------- */
+  /* -- 4. Colour ---------------------------------------------------------- */
 
-  /* Media queries cannot read variables, so these numbers also appear in
-     global.css as Tailwind breakpoints. Change both together. */
-  --bp-sm: 34rem; /* the row stops being two columns below this */
-  --bp-md: 48rem;
-  --bp-lg: 64rem;
-  --bp-xl: 80rem;
-
-  /* -- 5. Colour ---------------------------------------------------------- */
-
-  /* Paper and ink. Barely warm so Literata does not look cold on it, and
-     nowhere near cream. */
-  --surface: hsl(60 14% 99%);
+  --surface: hsl(204 38% 96%);
   --surface-raised: hsl(0 0% 100%);
-  --surface-sunken: hsl(48 12% 96%);
-  --surface-inset: hsl(45 10% 93%);
-  --board: var(--surface-sunken);
+  --surface-sunken: hsl(204 32% 94%);
+  --surface-inset: hsl(204 28% 89%);
 
-  --text: hsl(225 8% 11%);
-  --text-muted: hsl(222 6% 37%);
-  --text-subtle: hsl(220 5% 45%);
-  --text-inverse: hsl(60 14% 99%);
-  --text-on-board: var(--text);
+  --text: hsl(210 58% 14%);
+  --text-muted: hsl(208 26% 33%);
+  --text-subtle: hsl(208 18% 42%);
 
-  --border: hsl(45 8% 89%);
-  --border-strong: hsl(225 8% 11%); /* the rule under a group heading */
-  --border-control: hsl(220 6% 55%);
+  --border: hsl(205 26% 85%);
+  --border-strong: hsl(206 22% 68%);
+  --border-control: hsl(207 18% 50%);
 
-  /* The single accent: row hover, focus, link marks, current nav item. Never
-     a background field. Green reads as ink rather than as interface, and it
-     does not collide with the one reserved error colour below. */
-  --accent: hsl(162 48% 20%);
-  --accent-hover: hsl(162 46% 15%);
-  --accent-subtle: hsl(162 30% 94%);
-  --accent-contrast: hsl(60 14% 99%);
+  /* Sea: links, days with entries, anything you can act on. */
+  --accent: hsl(204 58% 32%);
+  --accent-subtle: hsl(203 44% 92%);
+  --accent-wash: hsl(203 50% 97%);
+  --accent-contrast: hsl(0 0% 100%);
   --accent-text: var(--accent);
 
-  /* Reserved for genuine failure only: a 404, a broken form. Not a status
-     palette. In this design a state is a WORD in the right-hand column. */
+  /* Sunlit cliff: where you are, and what the pointer is on. Nothing else. */
+  --mark: hsl(17 60% 40%);
+
+  /* On a painting. The same in both themes, because the picture is. */
+  --scene-text: hsl(0 0% 100%);
+  --scene-veil: hsl(210 60% 11% / 0.72);
+  --scene-veil-soft: hsl(210 60% 11% / 0.5);
+  --scene-veil-solid: hsl(207 34% 32%);
+
+  /* The map: shallows pale towards the coast, as on an old chart. */
+  --map-sea: hsl(203 40% 86%);
+  --map-line: hsl(203 34% 79%);
+  --map-shoal-far: hsl(202 46% 91%);
+  --map-shoal-near: hsl(200 52% 96%);
+  --map-coast: hsl(210 40% 32%);
+
+  /* Genuine failure only: a 404, a broken form. */
   --error: hsl(6 70% 38%);
-  --error-subtle: hsl(6 60% 96%);
 
-  /* Status names stay because components reference them, but they resolve to
-     text colours now. Nothing is tinted, nothing is a pill. */
-  --status-ok: var(--text-subtle);
-  --status-ok-bg: transparent;
-  --status-active: var(--text-subtle);
-  --status-active-bg: transparent;
-  --status-blocked: var(--error);
-  --status-blocked-bg: transparent;
-  --status-idle: var(--text-subtle);
-  --status-idle-bg: transparent;
-
-  /*
-    Illustrative colours. These are the one exception to "the accent does all
-    the work": they are not interface colours, they are a picture of a sun and
-    a night sky inside the theme toggle. They are never used anywhere else,
-    which is what keeps them from becoming a second accent.
-  */
-  /* The sun is a stroke icon and the only signal of the current theme in
-     daylight, so it is set by contrast: 40% is the lightest gold that clears
-     3:1 on paper. Brighter reads better as "sun" and worse as "visible". */
+  /* The theme toggle's sun and night sky. 40% is the lightest gold that clears
+     3:1 on --surface. */
   --sun: hsl(38 92% 40%);
   --moon: hsl(45 32% 90%);
   /* Deliberately lighter and far bluer than the dark page, so the window
@@ -196,22 +148,20 @@
   --star: hsl(48 40% 94%);
   --star-dim: hsl(48 30% 74%);
 
-  /* A faint grain, used under controls and the masthead so a surface reads as
-     a surface rather than as flat fill. Generated, not an image request:
-     feTurbulence in a data URI costs nothing and scales. */
+  /* Grain under controls. A data URI, so it costs no request. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 
   /* Behind an expanded figure. Dark in both themes on purpose: the point of
      expanding is to look at the image, not at the page around it. */
   --backdrop: hsl(225 20% 8% / 0.86);
 
-  --selection-bg: hsl(162 40% 86%);
-  --selection-text: hsl(225 8% 11%);
+  --selection-bg: hsl(203 60% 84%);
+  --selection-text: hsl(210 58% 14%);
 
-  --code-bg: hsl(48 12% 96%);
-  --code-border: hsl(45 8% 89%);
+  --code-bg: hsl(204 36% 95%);
+  --code-border: hsl(205 26% 85%);
 
-  /* -- 6. Sizing ---------------------------------------------------------- */
+  /* -- 5. Sizing ---------------------------------------------------------- */
 
   --control-sm: 1.75rem;
   --control-md: 2.25rem;
@@ -223,102 +173,80 @@
   --icon-lg: 1.25rem;
 
   --avatar: 4.5rem;
-  --mark: 0.5rem;
 
-  /* -- 7. Borders --------------------------------------------------------- */
+  /* -- 6. Borders --------------------------------------------------------- */
 
-  /* Two weights only: a hairline between rows, and a solid rule under a group
-     heading. The heavier rule is what makes a group read as a group. */
   --border-hairline: 1px;
   --border-thick: 2px;
   --border-marker: 2px;
 
-  /* Nearly square. Radius is not a voice here. */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
   --radius-full: 999px;
 
-  /* -- 8. Elevation ------------------------------------------------------- */
+  /* -- 7. Elevation ------------------------------------------------------- */
 
-  /* There is none. Nothing floats on an index. */
-  --shadow-color: 225 8% 11%;
-  --shadow-none: none;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
+  /* One height: a sheet resting on the painting. */
+  --shadow-color: 210 58% 14%;
+  --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.08), 0 10px 28px hsl(var(--shadow-color) / 0.1);
 
-  /* -- 9. Motion ---------------------------------------------------------- */
+  /* -- 8. Motion ---------------------------------------------------------- */
 
-  /*
-    Motion is state feedback, plus exactly one authored moment.
-
-    Feedback: colour, a drawn underline, a two-pixel drift on a row's
-    metadata, the toggle turning. All of it is a response to the pointer or
-    the keyboard, all of it on the compositor.
-
-    The authored moment: a post title travels from the index row that linked
-    to it into the article heading, via view transitions. It is the only thing
-    that moves without being touched. Adding a second one is how a site ends
-    up with scattered effects instead of a gesture.
-
-    Everything here is cancelled by the one reduced-motion block in
-    global.css, view transitions included.
-  */
+  /* The reduced-motion block in global.css cancels every CSS animation and view
+     transition. */
   --duration-fast: 110ms;
   --duration-base: 180ms;
   --duration-slow: 300ms;
   --ease-out: cubic-bezier(0.22, 0.85, 0.24, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* -- 10. State ---------------------------------------------------------- */
+  /* -- 9. State ---------------------------------------------------------- */
 
   --focus-ring: var(--border-thick) solid var(--accent);
   --focus-offset: 3px;
   --disabled-opacity: 0.5;
 
-  --z-base: 0;
   --z-raised: 10;
   --z-sticky: 20;
-  --z-overlay: 30;
   --z-skip-link: 40;
 }
 
-/*
-  Dark. The scene is a peer reading a post on a phone at night, so this is a
-  reading theme first: soft near-black rather than pure black, and off-white
-  ink rather than white, because white on black at 1.7 leading is where eye
-  strain lives.
-*/
+/* Dark. Off-white rather than white, for reading in a dark room. */
 [data-theme='dark'] {
-  --surface: hsl(220 10% 9%);
-  --surface-raised: hsl(220 9% 12%);
-  --surface-sunken: hsl(222 12% 7%);
-  --surface-inset: hsl(220 8% 15%);
+  --surface: hsl(209 44% 8%);
+  --surface-raised: hsl(208 36% 12%);
+  --surface-sunken: hsl(209 40% 10%);
+  --surface-inset: hsl(207 28% 19%);
 
-  --text: hsl(60 8% 90%);
-  --text-muted: hsl(220 6% 68%);
-  --text-subtle: hsl(220 5% 58%);
-  --text-inverse: hsl(220 10% 9%);
+  --text: hsl(203 30% 91%);
+  --text-muted: hsl(204 18% 71%);
+  --text-subtle: hsl(204 14% 62%);
 
-  --border: hsl(220 8% 20%);
-  --border-strong: hsl(60 8% 90%);
-  --border-control: hsl(220 6% 46%);
+  --border: hsl(207 26% 22%);
+  --border-strong: hsl(206 20% 38%);
+  --border-control: hsl(206 16% 50%);
 
-  --accent: hsl(158 44% 66%);
-  --accent-hover: hsl(158 50% 76%);
-  --accent-subtle: hsl(162 26% 16%);
-  --accent-contrast: hsl(220 10% 9%);
+  --accent: hsl(201 58% 70%);
+  --accent-subtle: hsl(206 38% 20%);
+  --accent-wash: hsl(207 38% 15%);
+  --accent-contrast: hsl(209 44% 8%);
+  --mark: hsl(20 76% 70%);
 
-  --error: hsl(6 78% 70%);
-  --error-subtle: hsl(6 32% 17%);
+  --map-sea: hsl(208 44% 17%);
+  --map-line: hsl(207 34% 24%);
+  --map-shoal-far: hsl(206 40% 23%);
+  --map-shoal-near: hsl(204 36% 31%);
+  --map-coast: hsl(203 30% 72%);
 
-  --selection-bg: hsl(162 30% 28%);
-  --selection-text: hsl(60 8% 94%);
+  --error: hsl(6 78% 72%);
 
-  --code-bg: hsl(222 12% 12%);
-  --code-border: hsl(220 8% 19%);
+  --shadow-color: 210 60% 3%;
+
+  --selection-bg: hsl(204 50% 32%);
+  --selection-text: hsl(203 30% 96%);
+
+  --code-bg: hsl(209 38% 10%);
+  --code-border: hsl(207 26% 22%);
 }
 
 /* Print: the CV. Flat black on white, no accent. */
@@ -336,13 +264,8 @@
     --border-control: hsl(0 0% 40%);
     --accent: hsl(0 0% 0%);
     --accent-text: hsl(0 0% 0%);
+    --mark: hsl(0 0% 0%);
     --error: hsl(0 0% 0%);
-    --status-ok: hsl(0 0% 25%);
-    --status-active: hsl(0 0% 25%);
-    --status-blocked: hsl(0 0% 25%);
-    --status-idle: hsl(0 0% 25%);
-    --shadow-sm: none;
     --shadow-md: none;
-    --shadow-lg: none;
   }
 }

@@ -20,13 +20,14 @@ interface Props {
   image?: string;
   /** Marks a page as being about the site's owner. See Head.astro. */
   person?: boolean;
+  /** The page opens with a Scene, and the navigation lies on it. */
+  overlay?: boolean;
 }
 
-const { title, description, translationHref = null, image, person } = Astro.props;
+const { title, description, translationHref = null, image, person, overlay = false } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 
-// Used only by the console greeting.
 const repoUrl = site.socials.find((link) => link.label === 'GitHub')?.url ?? '';
 
 const feedHref = localePath('/rss.xml', lang);
@@ -47,9 +48,9 @@ const feedHref = localePath('/rss.xml', lang);
   <body class="flex min-h-dvh flex-col bg-surface text-ink">
     <a href="#main" class="skip-link">{t('nav.skipToContent')}</a>
 
-    <Nav />
+    <Nav overlay={overlay} />
 
-    <main id="main" class="flex-1 py-xl">
+    <main id="main" class:list={['flex-1', overlay ? 'pb-xl' : 'py-xl']}>
       <slot />
     </main>
 
@@ -84,49 +85,20 @@ const feedHref = localePath('/rss.xml', lang);
     </style>
 
     <script>
-      // Hand-rolled because Astro's built-in prefetch adds its runtime to
-      // every page, including /cv.
-      const prefetched = new Set<string>();
-
-      function prefetch(url: string) {
-        if (prefetched.has(url)) return;
-        prefetched.add(url);
-
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = url;
-        document.head.append(link);
-      }
-
-      function bindPrefetch() {
-        // Do not spend data on a metered or slow connection.
-        const connection = (navigator as any).connection;
-        if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
-
-        for (const link of document.querySelectorAll<HTMLAnchorElement>(
-          'a[data-astro-prefetch]'
-        )) {
-          const warm = () => prefetch(link.href);
-          link.addEventListener('pointerenter', warm, { once: true });
-          link.addEventListener('focus', warm, { once: true });
-        }
-      }
-
-      bindPrefetch();
-      document.addEventListener('astro:page-load', bindPrefetch);
+      import { prefetchOnIntent } from '../lib/prefetch';
+      prefetchOnIntent();
     </script>
 
     {/* Inline rather than bundled so it can read the address from site.ts. */}
     <script is:inline define:vars={{ email: site.email, repo: repoUrl }}>
-      // Read from the token layer so it follows the theme.
-      const accent = getComputedStyle(document.documentElement)
-        .getPropertyValue('--accent')
-        .trim();
-
-      console.log('%cXin chào 👋', `font: 600 20px/1.4 ui-sans-serif, system-ui; color: ${accent};`);
-      console.log(
-        `Poking around?${repo ? ` The source is at ${repo} —` : ''} say hello: ${email}`
-      );
+      // After load, because reading a style makes the browser lay out the page.
+      addEventListener('load', () => {
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+        console.log('%cXin chào 👋', `font: 600 20px/1.4 system-ui; color: ${accent};`);
+        console.log(
+          `Poking around?${repo ? ` The source is at ${repo} —` : ''} say hello: ${email}`
+        );
+      });
     </script>
   </body>
 </html>

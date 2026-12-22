@@ -1,0 +1,10 @@
+---
+import JournalPage from '../../../../../components/journal/JournalPage.astro';
+import { monthPaths } from '../../../../../lib/journal';
+
+export async function getStaticPaths() {
+  return monthPaths('vi');
+}
+---
+
+<JournalPage view="month" {...Astro.props} />

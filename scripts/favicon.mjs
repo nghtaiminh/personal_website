@@ -9,8 +9,8 @@
 import sharp from 'sharp';
 import { writeFileSync } from 'node:fs';
 
-const INK = '#1a1c1f';
-const ACCENT = '#1b4b3d';
+const INK = '#0f2438';
+const ACCENT = '#225f81';
 const SIZES = [16, 32, 48];
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">

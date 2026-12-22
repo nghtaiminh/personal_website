@@ -75,6 +75,16 @@ request.
 
 **Widths come from `Container` only.** Nothing else writes `mx-auto max-w-… px-…`.
 
+**Page links end in a slash.** `localePath` adds it. The host redirects any other
+form, which costs a second request on every click.
+
+**Reading a style while the page loads is slow.** `getComputedStyle` or
+`getBoundingClientRect` in an inline script makes the browser lay out the whole
+page early: up to a second on a slow phone.
+
+**Cloudflare joins header values.** When two rules in `public/_headers` set
+`Cache-Control` for one path, both values are sent. Keep those paths apart.
+
 **Colours come from tokens only.** No literal colour outside `tokens.css`. The
 one exception is `themeColor` in `data/site.ts`, because a `<meta>` tag cannot
 read a CSS variable.
@@ -116,6 +126,23 @@ Frontmatter is validated by `src/content.config.ts` and an invalid field fails
 the build. `projects` and `demos` take language from their folder (`en/`, `vi/`);
 `posts` and `series` carry a `lang` field.
 
+Everything dated goes through `lib/journal.ts`: calendar, list and feed. Dates
+are bare days parsed as midnight UTC, so read them with `getUTC*` and format
+with `timeZone: 'UTC'`, or an entry moves to the day before west of Greenwich.
+
+An entry with no translation appears in both languages' journals, marked with
+its language. Notes have no page of their own; they are read on their day.
+
+Today is marked in the browser by `lib/journal-client.ts`, because the pages are
+static. Month pages run to December of the year the site was built, and the
+homepage opens at the month it was built, so the site needs a rebuild each month.
+
+`place` puts an entry on the map at `/journal/map`. Entries with the same place
+name share one pin, at the newest entry's coordinates. The map asks no outside
+service for anything: `scripts/coastline.mjs` draws `src/data/coastline.json`
+from Natural Earth, and `lib/map.ts` redraws only the part in view. Drawing the
+whole outline with its shallows on every frame drops it to 3 frames a second.
+
 Drafts render in dev and are dropped from builds. `series` and `demos` are empty,
 so the build prints two "collection is empty" warnings — expected.
 
@@ -156,9 +183,5 @@ Two things bite here:
 
 ## Known stale
 
-- `DESIGN.md` says no visual system is committed. One is — see `tokens.css`.
-- `PRODUCT.md` Principle 2 ("never advertise what does not exist") describes a
-  "Writing is hidden until three posts exist" gate that was removed; the section
-  always shows.
 - `PRODUCT.md` lists the domain as undecided. `minhnguyen.dev` is still a
   placeholder and must agree between `astro.config.mjs` and `src/data/site.ts`.

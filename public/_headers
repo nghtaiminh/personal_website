@@ -1,12 +1,7 @@
-# Cloudflare Pages headers (§13).
-#
-# Inert until deployed, so it is safe to commit now. Two rules:
-#   - hashed assets are immutable and cached for a year
-#   - HTML gets a short TTL, so a content fix is visible quickly
-#
-# Astro fingerprints everything under /_astro/, which is what makes the
-# immutable header safe there and unsafe anywhere else.
+# Cloudflare joins the values when two rules set the same header, so no two
+# Cache-Control rules here may match one path.
 
+# Astro puts a hash in every name under /_astro/, so these never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -16,10 +11,28 @@
 /images/*
   Cache-Control: public, max-age=604800
 
-/*.html
-  Cache-Control: public, max-age=0, must-revalidate
+# Pages keep for five minutes, so one fetched ahead of a click is used as it is.
+/
+  Cache-Control: public, max-age=300
+
+/journal/*
+  Cache-Control: public, max-age=300
+
+/writing/*
+  Cache-Control: public, max-age=300
+
+/projects/*
+  Cache-Control: public, max-age=300
+
+/about/*
+  Cache-Control: public, max-age=300
+
+/cv/*
+  Cache-Control: public, max-age=300
+
+/vi/*
+  Cache-Control: public, max-age=300
 
 /*
-  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

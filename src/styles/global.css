@@ -18,8 +18,6 @@
   `line`, so utilities read `text-ink` rather than `text-text`.
 */
 @theme inline {
-  /* Breakpoints. These duplicate --bp-* in tokens.css because media queries
-     cannot read custom properties. Change both together. */
   --breakpoint-sm: 34rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
@@ -35,7 +33,6 @@
   --text-base: var(--size-base);
   --text-lg: var(--size-lg);
   --text-xl: var(--size-xl);
-  --text-2xl: var(--size-2xl);
   --text-3xl: var(--size-3xl);
   --text-4xl: var(--size-4xl);
   --text-read: var(--size-read);
@@ -43,16 +40,12 @@
   --font-weight-normal: var(--weight-normal);
   --font-weight-strong: var(--weight-strong);
 
-  --leading-none: var(--leading-none);
   --leading-tight: var(--leading-tight);
   --leading-snug: var(--leading-snug);
   --leading-normal: var(--leading-normal);
   --leading-read: var(--leading-read);
 
-  --tracking-tighter: var(--tracking-tighter);
   --tracking-tight: var(--tracking-tight);
-  --tracking-normal: var(--tracking-normal);
-  --tracking-wide: var(--tracking-wide);
   --tracking-label: var(--tracking-label);
 
   --spacing-3xs: var(--space-3xs);
@@ -63,10 +56,8 @@
   --spacing-lg: var(--space-lg);
   --spacing-xl: var(--space-xl);
   --spacing-2xl: var(--space-2xl);
-  --spacing-3xl: var(--space-3xl);
   --spacing-gutter: var(--gutter);
   --spacing-section: var(--section-gap);
-  --spacing-header: var(--header-gap);
 
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
@@ -82,7 +73,6 @@
   --container-page: var(--width-page);
   --container-wide: var(--width-wide);
 
-  --color-board: var(--board);
   --color-surface: var(--surface);
   --color-raised: var(--surface-raised);
   --color-sunken: var(--surface-sunken);
@@ -90,32 +80,24 @@
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
   --color-subtle: var(--text-subtle);
-  --color-inverse: var(--text-inverse);
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-text: var(--accent-text);
-  --color-on-board: var(--text-on-board);
   --color-error: var(--error);
-  --color-error-subtle: var(--error-subtle);
   --color-code: var(--code-bg);
   --color-code-line: var(--code-border);
 
-  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
 
-  --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
 
   --ease-out: var(--ease-out);
-  --ease-in-out: var(--ease-in-out);
 }
 
 @layer base {
@@ -152,7 +134,6 @@
     --leading-read: var(--leading-read-vi);
   }
 
-  /* Interface strings are set in the sans, everywhere. */
   .label,
   nav,
   time,
@@ -223,11 +204,66 @@
   }
 }
 
-/*
-  One switch for all motion: everything animated uses the --duration-* tokens or
-  view transitions. CSS cannot pause a playing <video>, so VideoLoop.astro reads
-  the same media query for that half.
-*/
+/* The menu is the same on both sides of a navigation, so it never animates. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+[data-journal-nav] .scene {
+  view-transition-name: scene;
+}
+
+[data-journal-nav] .sheet {
+  view-transition-name: sheet;
+}
+
+[data-journal-nav] .sheet-bar {
+  view-transition-name: sheet-bar;
+}
+
+[data-journal-nav] .sheet-body {
+  view-transition-name: sheet-body;
+}
+
+/* Pictures travel into an article, not from one calendar page to another. */
+[data-journal-nav] .thumb {
+  view-transition-name: none !important;
+}
+
+::view-transition-group(sheet),
+::view-transition-group(sheet-bar),
+::view-transition-group(sheet-body),
+::view-transition-old(sheet-bar),
+::view-transition-new(sheet-bar),
+::view-transition-old(sheet-body),
+::view-transition-new(sheet-body) {
+  animation-duration: var(--duration-base);
+}
+
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  animation-duration: 450ms;
+}
+
+/* Covers all CSS motion. A playing <video> cannot be paused from CSS, so
+   VideoLoop.astro reads the same query. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -2,11 +2,11 @@
     <polygon class="shard" points="2,2 9.5,2 5.5,14 2,14" />
     <polygon class="shard-accent" points="11,2 14,2 14,14 7,14" />
     <style>
-        .shard { fill: #1a1c1f; }
-        .shard-accent { fill: #1b4b3d; }
+        .shard { fill: #0f2438; }
+        .shard-accent { fill: #225f81; }
         @media (prefers-color-scheme: dark) {
-            .shard { fill: #f4f4f0; }
-            .shard-accent { fill: #52c39d; }
+            .shard { fill: #e2eaef; }
+            .shard-accent { fill: #86c2df; }
         }
     </style>
 </svg>

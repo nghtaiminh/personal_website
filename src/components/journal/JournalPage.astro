@@ -1,0 +1,228 @@
+---
+// Every journal page, home included. Routes differ only in the period they pass.
+import Base from '../../layouts/Base.astro';
+import Container from '../layout/Container.astro';
+import Scene from '../Scene.astro';
+import Toolbar, { type View } from './Toolbar.astro';
+import { Icon } from 'astro-icon/components';
+import EntryRow from './EntryRow.astro';
+import DayView from './DayView.astro';
+import MonthView from './MonthView.astro';
+import YearView from './YearView.astro';
+import YearsView from './YearsView.astro';
+import ListView from './ListView.astro';
+import MapView from './MapView.astro';
+import {
+  dayName,
+  daysOf,
+  getJournal,
+  inPeriod,
+  journalPath,
+  mapPath,
+  monthName,
+  monthsOf,
+  yearsOf,
+  type Period,
+} from '../../lib/journal';
+import { site } from '../../data/site';
+import { localePath, otherLang, toLang, useTranslations } from '../../i18n/ui';
+
+interface Props {
+  view: View;
+  year?: number;
+  month?: number;
+  day?: number;
+  /** Opens at the month the site was built. */
+  home?: boolean;
+}
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const entries = await getJournal(lang);
+const now = new Date();
+
+const { view, home = false } = Astro.props;
+const year = Astro.props.year ?? (home ? now.getFullYear() : undefined);
+const month = Astro.props.month ?? (home ? now.getMonth() + 1 : undefined);
+const { day } = Astro.props;
+
+const monthTitle = (m: number, y: number) =>
+  lang === 'vi' ? `${monthName(m, lang)}, ${y}` : `${monthName(m, lang)} ${y}`;
+
+const same = inPeriod({ year, month, day });
+
+/** The steps either side of this period. `periods` must be oldest first. */
+function neighbours<T extends Partial<Period>>(
+  periods: T[],
+  href: (period: T) => string,
+  name: (period: T) => string
+) {
+  const index = periods.findIndex(same);
+  const step = (period?: T) => (period ? { href: href(period), name: name(period) } : undefined);
+  return { previous: step(periods[index - 1]), next: step(periods[index + 1]) };
+}
+
+const dateOf = (p: Period) => new Date(Date.UTC(p.year, p.month - 1, p.day));
+
+const shown = entries.filter((entry) => same(entry) && (view !== 'map' || entry.place));
+
+const title = day
+  ? dayName(dateOf({ year: year!, month: month!, day }), lang)
+  : month
+    ? monthTitle(month, year!)
+    : year
+      ? String(year)
+      : view === 'list'
+        ? t('journal.list')
+        : view === 'map'
+          ? t('journal.map')
+          : t('journal.years');
+
+const steps = day
+  ? neighbours(
+      daysOf(entries),
+      (p) => journalPath(lang, p.year, p.month, p.day),
+      (p) => dayName(dateOf(p), lang)
+    )
+  : month
+    ? neighbours(
+        monthsOf(entries),
+        (p) => journalPath(lang, p.year, p.month),
+        (p) => monthTitle(p.month, p.year)
+      )
+    : year
+      ? neighbours(
+          yearsOf(entries).reverse().map((y) => ({ year: y })),
+          (p) => journalPath(lang, p.year),
+          (p) => String(p.year)
+        )
+      : {};
+
+/* A translation can carry a different date, so the same period is not assumed
+   to exist in the other language. */
+const other = otherLang(lang);
+const otherEntries = await getJournal(other);
+const otherPeriods: Partial<Period>[] = day
+  ? daysOf(otherEntries)
+  : month
+    ? monthsOf(otherEntries)
+    : yearsOf(otherEntries).map((y) => ({ year: y }));
+const translationHref = home
+  ? localePath('/', other)
+  : view === 'list'
+    ? localePath('/journal/list', other)
+    : view === 'map'
+      ? mapPath(other)
+      : !year
+        ? journalPath(other)
+        : otherPeriods.some(same)
+          ? journalPath(other, year, month, day)
+          : null;
+---
+
+<Base
+  title={home ? `${site.name} — ${t('nav.journal')}` : `${title} — ${site.name}`}
+  description={home ? t('home.intro') : t('journal.description')}
+  translationHref={translationHref}
+  person={home}
+  overlay
+>
+  <Scene
+    month={month ?? now.getMonth() + 1}
+    title={site.name}
+    heading={home ? 'h1' : 'p'}
+    line={t('home.intro')}
+  >
+    <p class="who" data-ui>
+      <span><Icon name="lucide:code-xml" aria-hidden="true" />{t('home.role')}</span>
+      <span><Icon name="lucide:map-pin" aria-hidden="true" />{site.location[lang]}</span>
+      <a href={`mailto:${site.email}`}><Icon name="lucide:mail" aria-hidden="true" />{site.email}</a>
+    </p>
+  </Scene>
+
+  <Container>
+    <div class="sheet scene-overlap">
+      <Toolbar
+        view={view}
+        title={title}
+        count={shown.length}
+        entries={entries}
+        year={year}
+        month={month}
+        day={day}
+        {...steps}
+        heading={home ? 'h2' : 'h1'}
+      />
+      <div class="sheet-body">
+        {view === 'day' && <DayView entries={shown} />}
+        {view === 'month' && year && month && (
+          <MonthView entries={entries} year={year} month={month} />
+        )}
+        {home && shown.length === 0 && (
+          <section class="latest">
+            <h2>{t('journal.latest')}</h2>
+            {entries.slice(0, 3).map((entry) => <EntryRow entry={entry} dated morph />)}
+          </section>
+        )}
+        {view === 'year' && year && <YearView entries={entries} year={year} />}
+        {view === 'years' && <YearsView entries={entries} />}
+        {view === 'list' && <ListView entries={entries} />}
+        {view === 'map' && <MapView entries={entries} />}
+      </div>
+    </div>
+  </Container>
+</Base>
+
+<script>
+  import { bindJournal } from '../../lib/journal-client';
+  bindJournal();
+</script>
+
+<style>
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-md);
+    margin-block-start: var(--space-sm);
+    font-size: var(--size-sm);
+  }
+
+  .who > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .who :global(svg) {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+
+  .who a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .latest {
+    margin-block-start: var(--space-lg);
+  }
+
+  .latest h2 {
+    font-size: var(--size-xl);
+    font-weight: var(--weight-normal);
+  }
+
+  .sheet {
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (width < 48rem) {
+    .sheet {
+      margin-inline: calc(-1 * var(--space-2xs));
+      padding: var(--space-sm);
+    }
+  }
+</style>
