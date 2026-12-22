@@ -70,7 +70,7 @@ export const cvSchema = z.object({
   name: z.string(),
   headline: z.string(),
   location: z.string(),
-  email: z.email(),
+  email: z.email().or(z.literal('')),
   links: z.array(z.object({ label: z.string(), url: z.url() })),
   experience: z.array(
     z.object({

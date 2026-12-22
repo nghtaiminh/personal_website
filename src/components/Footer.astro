@@ -26,11 +26,15 @@ const year = new Date().getFullYear();
 
     <div class="flex items-center gap-sm">
       <ul class="flex items-center gap-2xs">
-        <li>
-          <a href={`mailto:${site.email}`} class="social" aria-label={t('contact.email')}>
-            <Icon name="lucide:mail" aria-hidden="true" />
-          </a>
-        </li>
+        {
+          site.email && (
+            <li>
+              <a href={`mailto:${site.email}`} class="social" aria-label={t('contact.email')}>
+                <Icon name="lucide:mail" aria-hidden="true" />
+              </a>
+            </li>
+          )
+        }
 
         {
           site.socials.map((social) => (

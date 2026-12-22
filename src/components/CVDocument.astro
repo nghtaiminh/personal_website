@@ -32,7 +32,7 @@ const formatRange = (start: string, end: string | null) =>
 
     <ul class="contact-line mt-xs flex flex-wrap items-center gap-x-sm gap-y-3xs text-sm text-muted">
       <li>{cv.location}</li>
-      <li><a href={`mailto:${cv.email}`}>{cv.email}</a></li>
+      {cv.email && <li><a href={`mailto:${cv.email}`}>{cv.email}</a></li>}
       {cv.links.map((link) => (
         <li><a href={link.url}>{link.label}</a></li>
       ))}

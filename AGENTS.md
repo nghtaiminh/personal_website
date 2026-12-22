@@ -14,7 +14,7 @@ npm run preview   # serve dist/ on 4321
 npx astro check   # typecheck; must be 0 errors, 0 warnings, 0 hints
 ```
 
-Astro 7.1.6, static output, Node 22.12+. Tailwind v4 through `@tailwindcss/vite`.
+Astro 7.5.3, static output, Node 22.23.4+. Tailwind v4 through `@tailwindcss/vite`.
 
 Windows host: the shell is Git Bash or PowerShell, not `cmd`. `pkill -f "astro
 preview"` before restarting the preview server, or the port stays bound.
@@ -84,6 +84,15 @@ page early: up to a second on a slow phone.
 
 **Cloudflare joins header values.** When two rules in `public/_headers` set
 `Cache-Control` for one path, both values are sent. Keep those paths apart.
+
+**The Content-Security-Policy blocks anything new.** `scripts/csp.mjs` fills in
+the hashes of inline scripts at build time, but a new outside service must be
+added to `public/_headers` by hand. The preview server ignores that file, so a
+blocked request only shows once deployed. `cloudflareinsights.com` is there for
+Web Analytics, which Cloudflare adds to every page when it serves the site.
+
+**Never link to an account that is not the owner's.** The email, LinkedIn and
+project repository are left out until the real ones are known.
 
 **Colours come from tokens only.** No literal colour outside `tokens.css`. The
 one exception is `themeColor` in `data/site.ts`, because a `<meta>` tag cannot

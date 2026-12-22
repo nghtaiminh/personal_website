@@ -96,7 +96,7 @@ const feedHref = localePath('/rss.xml', lang);
         const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
         console.log('%cXin chào 👋', `font: 600 20px/1.4 system-ui; color: ${accent};`);
         console.log(
-          `Poking around?${repo ? ` The source is at ${repo} —` : ''} say hello: ${email}`
+          `Poking around?${repo && ` The source is at ${repo}.`}${email && ` Say hello: ${email}`}`
         );
       });
     </script>

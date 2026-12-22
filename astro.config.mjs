@@ -6,6 +6,8 @@ import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 
+import csp from './scripts/csp.mjs';
+
 export default defineConfig({
   // The default theme's comment grey is 3:1 on its own ground.
   markdown: { shikiConfig: { theme: 'github-dark-default' } },
@@ -43,6 +45,7 @@ export default defineConfig({
       i18n: { defaultLocale: 'en', locales: { en: 'en', vi: 'vi' } },
       filter: (page) => !page.includes('/404') && !/\/writing\/$/.test(page),
     }),
+    csp(),
   ],
 
   vite: {

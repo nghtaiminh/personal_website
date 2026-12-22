@@ -43,13 +43,11 @@ experience:
 
 projects:
   - name: Dolor Sit Amet
-    url: https://github.com/minhnguyen/dolor-sit-amet
     description:
       en: Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit.
       vi: Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit.
 
   - name: Consectetur Elit
-    url: https://github.com/minhnguyen/consectetur-elit
     description:
       en: Neque porro quisquam est qui dolorem ipsum quia dolor sit amet.
       vi: Neque porro quisquam est qui dolorem ipsum quia dolor sit amet.

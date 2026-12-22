@@ -37,7 +37,7 @@ const personSchema = {
   '@type': 'Person',
   name: site.name,
   url: site.url,
-  email: `mailto:${site.email}`,
+  ...(site.email && { email: `mailto:${site.email}` }),
   sameAs: site.socials.map((social) => social.url),
 };
 ---

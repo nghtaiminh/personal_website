@@ -11,7 +11,7 @@ npm run og        # redraw the shared social card
 npx astro check   # typecheck
 ```
 
-Node 22.12 or newer.
+Node 22.23.4 or newer.
 
 ```
 src/

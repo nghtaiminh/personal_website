@@ -14,7 +14,8 @@ export interface SocialLink {
 
 export const site = {
   name: 'Minh Nguyen',
-  email: 'hello@minhnguyen.dev',
+  /** Shown to everyone. Empty hides it across the site. */
+  email: '' as string,
   url: 'https://minhnguyen.dev',
 
   location: {
@@ -23,13 +24,7 @@ export const site = {
   } satisfies Record<Lang, string>,
 
   socials: [
-    { label: 'GitHub', url: 'https://github.com/minhnguyen', icon: 'simple-icons:github', onCv: true },
-    {
-      label: 'LinkedIn',
-      url: 'https://linkedin.com/in/minhnguyen',
-      icon: 'simple-icons:linkedin',
-      onCv: true,
-    },
+    { label: 'GitHub', url: 'https://github.com/nghtaiminh', icon: 'simple-icons:github', onCv: true },
   ] satisfies SocialLink[],
 
   // Cloudflare Web Analytics token. Empty disables the beacon.

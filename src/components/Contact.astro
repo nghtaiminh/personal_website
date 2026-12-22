@@ -15,11 +15,16 @@ const t = useTranslations(toLang(Astro.currentLocale));
 ---
 
 <Panel title={t('contact.title')} class={className}>
-  <p class="text-muted">{t('contact.intro')}</p>
-
-  <p>
-    <a href={`mailto:${site.email}`} class="link email">{site.email}</a>
-  </p>
+  {
+    site.email && (
+      <Fragment>
+        <p class="text-muted">{t('contact.intro')}</p>
+        <p>
+          <a href={`mailto:${site.email}`} class="link email">{site.email}</a>
+        </p>
+      </Fragment>
+    )
+  }
 
   {
     site.socials.length > 0 && (

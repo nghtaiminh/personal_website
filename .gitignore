@@ -42,6 +42,7 @@ desktop.ini
 
 # Product notes stay local.
 PRODUCT.md
+.impeccable/critique/
 
 # Third-party reference renders, re-downloadable. The rest of .impeccable/ is
 # committed on purpose: .impeccable/removed/ is the only copy of the retired

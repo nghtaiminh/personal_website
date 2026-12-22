@@ -136,7 +136,11 @@ const translationHref = home
     <p class="who" data-ui>
       <span><Icon name="lucide:code-xml" aria-hidden="true" />{t('home.role')}</span>
       <span><Icon name="lucide:map-pin" aria-hidden="true" />{site.location[lang]}</span>
-      <a href={`mailto:${site.email}`}><Icon name="lucide:mail" aria-hidden="true" />{site.email}</a>
+      {
+        site.email && (
+          <a href={`mailto:${site.email}`}><Icon name="lucide:mail" aria-hidden="true" />{site.email}</a>
+        )
+      }
     </p>
   </Scene>
 
